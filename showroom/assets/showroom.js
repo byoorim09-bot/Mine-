@@ -649,13 +649,19 @@
       g.add(collar2);
     }
     if (opts.coat) {
-      var coat = mesh(new T.CylinderGeometry(0.25, 0.30, 0.98, 22, 1, true, -Math.PI / 2, Math.PI), garmentMat || M.woolCamel, 0, 0.86, 0);
-      coat.scale.z = 0.7;
-      coat.material.side = T.DoubleSide;
+      var gm = garmentMat || M.woolCamel;
+      var coat = mesh(new T.CylinderGeometry(0.245, 0.30, 0.98, 24), gm, 0, 0.86, 0);
+      coat.scale.z = 0.72;
       g.add(coat);
+      /* 앞 여밈선 · 단추 */
+      var placket = box(0.045, 0.9, 0.03, std({ color: 0x2A2F3A, roughness: 0.7, transparent: true, opacity: 0.22 }), 0.02, 0.86, 0.215);
+      g.add(placket);
+      for (var bi2 = 0; bi2 < 3; bi2++) {
+        g.add(mesh(new T.SphereGeometry(0.016, 8, 6), M.brass, 0.02, 1.14 - bi2 * 0.2, 0.228));
+      }
       /* 소매 */
       [-1, 1].forEach(function (s) {
-        var sleeve = mesh(new T.CylinderGeometry(0.075, 0.062, 0.62, 12), garmentMat || M.woolCamel, s * 0.235, 0.98, 0.01);
+        var sleeve = mesh(new T.CylinderGeometry(0.075, 0.062, 0.62, 12), gm, s * 0.235, 0.98, 0.01);
         sleeve.rotation.z = s * 0.16;
         sleeve.rotation.x = 0.05;
         g.add(sleeve);
