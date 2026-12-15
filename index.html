@@ -186,6 +186,30 @@ img, svg { display: block; }
 }
 .tab.on .badge { background: rgba(255, 255, 255, .22); color: #fff; }
 
+/* ---------------- 3D 쇼룸 바로가기 ---------------- */
+.tab3d {
+  display: inline-flex; align-items: center; gap: 7px; flex: none;
+  height: 44px; padding: 0 14px; border-radius: 999px;
+  background: linear-gradient(160deg, #28375A 0%, #1A2440 100%);
+  color: #F7E9CE; text-decoration: none; font-size: .88rem; font-weight: 800;
+  letter-spacing: -0.01em; white-space: nowrap;
+  border: 1px solid rgba(216, 183, 138, .62);
+  box-shadow: 0 8px 20px -14px rgba(24, 33, 56, .95), inset 0 0 0 1px rgba(216, 183, 138, .18);
+  transition: transform .12s, background .15s, box-shadow .15s;
+}
+.tab3d:hover { background: linear-gradient(160deg, #31426B 0%, #1E2A4A 100%); color: #FFF6E4; }
+.tab3d:active { transform: scale(.97); }
+.tab3d svg { width: 17px; height: 17px; color: #E7C98F; }
+.tab3d .t3d-new {
+  font-size: .58rem; font-weight: 800; letter-spacing: .06em; color: #231705;
+  background: linear-gradient(180deg, #F2DCB2, #D8B78A); border-radius: 999px;
+  padding: 2px 6px;
+}
+@media (max-width: 640px) {
+  .tab3d { height: 40px; padding: 0 11px; font-size: .78rem; }
+  .tab3d .t3d-new { display: none; }
+}
+
 /* ---------------- 공통 ---------------- */
 .view {
   max-width: var(--mw); margin: 0 auto;
@@ -309,6 +333,22 @@ img, svg { display: block; }
   background: rgba(12, 20, 36, .44); border: 1px solid rgba(241, 220, 180, .42); border-radius: 999px;
   padding: 6px 13px; font-size: .78rem; color: rgba(255, 250, 242, .94); font-weight: 600;
   -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.hero-3d {
+  display: inline-flex; align-items: center; gap: 9px; margin-top: 18px;
+  padding: 13px 22px; border-radius: 999px; text-decoration: none;
+  background: linear-gradient(160deg, rgba(255, 251, 243, .97), rgba(246, 233, 209, .95));
+  color: #1E2A4A; font-weight: 800; font-size: .95rem; letter-spacing: -0.01em;
+  border: 1px solid rgba(216, 183, 138, .9);
+  box-shadow: 0 14px 30px -16px rgba(6, 11, 22, .9), inset 0 1px 0 rgba(255, 255, 255, .8);
+  transition: transform .14s, box-shadow .14s;
+}
+.hero-3d:hover { transform: translateY(-1px); box-shadow: 0 18px 34px -16px rgba(6, 11, 22, .95); }
+.hero-3d:active { transform: scale(.985); }
+.hero-3d .ic { font-size: 1.05rem; line-height: 1; }
+.hero-3d .ar { color: var(--gold); font-weight: 800; }
+@media (max-width: 640px) {
+  .hero-3d { padding: 11px 17px; font-size: .87rem; margin-top: 14px; }
 }
 .q {
   margin-top: 18px; padding: 18px;
@@ -769,6 +809,15 @@ img, svg { display: block; }
         <i>중년들의 데일리 스타일 가이드</i>
       </span>
     </button>
+    <a class="tab3d" href="showroom/" aria-label="영앤클래식 3D 쇼룸 열기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.4 12 3.6l9 6.8"/>
+        <path d="M5 9.6V20h14V9.6"/>
+        <path d="M9.4 20v-5.6h5.2V20"/>
+      </svg>
+      3D 쇼룸
+      <span class="t3d-new">NEW</span>
+    </a>
     <nav class="tabs" aria-label="주요 메뉴">
       <button type="button" class="tab on" data-go="home" data-act="go-home">코디 추천</button>
       <button type="button" class="tab" data-go="book" data-act="go-book">코디북 <span class="badge" id="bookCount">0</span></button>
@@ -2254,6 +2303,7 @@ function renderHome() {
         '<h1 class="hero-title">' + APP_TITLE + '</h1>' +
         '<p class="hero-lede">누구 옷인지, 날씨·기분·상황 — 네 가지만 고르면 <br class="only-m">오늘 입을 풀코디 3가지를 골라 드려요.</p>' +
         '<div class="hero-tags"><span>👔 상의·하의·아우터·신발·소품</span><span>🛍 네이버쇼핑·쿠팡 최저가 보기</span><span>📖 나만의 코디북</span></div>' +
+        '<div><a class="hero-3d" href="showroom/"><span class="ic" aria-hidden="true">🏛</span> 3D 쇼룸에서 걸어 보기 <span class="ar" aria-hidden="true">→</span></a></div>' +
       '</div>' +
     '</div>' +
 
