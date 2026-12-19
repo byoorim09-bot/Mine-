@@ -15,7 +15,7 @@
 <title>영앤클래식</title>
 <link rel="canonical" href="https://byoorim09-bot.github.io/Mine-/">
 <meta property="og:url" content="https://byoorim09-bot.github.io/Mine-/">
-<meta property="og:image" content="https://byoorim09-bot.github.io/Mine-/hero-beach.jpg">
+<meta property="og:image" content="https://byoorim09-bot.github.io/Mine-/hero-wardrobe.jpg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="영앤클래식">
 <meta name="naver-site-verification" content="1113900e559845aedbbff8e24709d65271552188">
@@ -267,7 +267,7 @@ img, svg { display: block; }
 }
 
 /* ---------------- 1단계 ---------------- */
-/* ---------------- 1단계 : 오션뷰 비치 히어로 ---------------- */
+/* ---------------- 1단계 : 클래식 드레스룸 히어로 ---------------- */
 .hero {
   position: relative;
   margin: 6px 0 8px;
@@ -278,7 +278,8 @@ img, svg { display: block; }
   place-items: center;
   text-align: center;
   padding: 46px 22px 40px;
-  background: #18202f url("hero-beach.jpg") 58% 52% / cover no-repeat;
+  /* 가운데 딥네이비 수납장이 제목 뒤에 오도록 50% 48%로 맞춥니다. */
+  background: #141d33 url("hero-wardrobe.jpg") 50% 48% / cover no-repeat;
   border: 1px solid rgba(216, 183, 138, .55);
   box-shadow: 0 30px 62px -34px rgba(20, 28, 46, .85), inset 0 0 0 1px rgba(255, 255, 255, .14);
   isolation: isolate;
@@ -288,15 +289,15 @@ img, svg { display: block; }
   content: "";
   position: absolute; inset: 0; z-index: 0;
   background:
-    linear-gradient(180deg, rgba(10, 16, 30, .48) 0%, rgba(10, 16, 30, .22) 36%, rgba(10, 16, 30, .34) 72%, rgba(8, 13, 26, .62) 100%),
-    radial-gradient(62% 58% at 50% 46%, rgba(8, 13, 26, .46) 0%, rgba(8, 13, 26, .20) 60%, rgba(8, 13, 26, .02) 100%);
+    linear-gradient(180deg, rgba(10, 16, 30, .50) 0%, rgba(10, 16, 30, .27) 36%, rgba(10, 16, 30, .42) 72%, rgba(8, 13, 26, .64) 100%),
+    radial-gradient(64% 60% at 50% 48%, rgba(8, 13, 26, .50) 0%, rgba(8, 13, 26, .24) 60%, rgba(8, 13, 26, .02) 100%);
   pointer-events: none;
 }
 .hero-in { position: relative; z-index: 1; max-width: 760px; }
 /* 제목·설명 글자 뒤에만 은은하게 깔리는 어두운 판 — 사진은 살리고 글자는 더 또렷이 */
 .hero-in::before {
   content: ""; position: absolute; inset: -24px -10px -20px; z-index: -1;
-  background: radial-gradient(58% 64% at 50% 52%, rgba(8, 13, 26, .50) 0%, rgba(8, 13, 26, .24) 62%, rgba(8, 13, 26, 0) 100%);
+  background: radial-gradient(62% 68% at 50% 52%, rgba(8, 13, 26, .52) 0%, rgba(8, 13, 26, .27) 62%, rgba(8, 13, 26, 0) 100%);
   pointer-events: none;
 }
 .eyebrow {
@@ -756,7 +757,7 @@ img, svg { display: block; }
   .tab { flex: 1; padding: 9px 6px; font-size: .84rem; }
   .brand-txt i { display: none; }
   .brand-txt b { font-size: .96rem; white-space: normal; }
-  .hero { min-height: 310px; padding: 34px 16px 30px; border-radius: 20px; background-position: 56% 52%; }
+  .hero { min-height: 310px; padding: 34px 16px 30px; border-radius: 20px; background-position: 50% 48%; }
   .hero-title { font-size: 1.95rem; letter-spacing: .03em; }
   .hero-title::after { margin-top: 12px; width: 44px; }
   .hero-lede { font-size: .9rem; margin-top: 12px; }
