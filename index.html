@@ -860,6 +860,13 @@ img, svg { display: block; }
   .bprod-name { font-size: .9rem; }
   .bprod-go { font-size: .78rem; }
 }
+/* 브랜드관 상단 소개는 눈 배경 위에서도 또렷하게 카드 표면에 올립니다 (50대 가독성) */
+.bhall-intro {
+  background: var(--surface); border: 1px solid var(--line-gold); box-shadow: var(--shadow-card);
+  border-radius: 20px; padding: 16px 18px; margin-bottom: 12px;
+}
+.bhall-intro .page-lede { color: var(--ink); font-weight: 600; }
+@media (max-width: 719px) { .bhall-intro { padding: 14px; } }
 </style>
 </head>
 <body>
@@ -1766,15 +1773,15 @@ var BRAND_HALL = [
     point: '수수료 5% · 리뷰 수천~2만 건의 베이직 기본템, 2만~5만 원대',
     products: [
       { id: 'bh_spao_hood', name: '스파오 씬라이트 후드 재킷', short: '스파오 씬라이트 후드 재킷',
-        was: 59900, price: 53910, rate: '5%', rating: '4.84', reviews: '2,909',
+        was: 59900, price: 53910, off: 10, rate: '5%', rating: '4.84', reviews: '2,909',
         img: 'https://shop-phinf.pstatic.net/20261125_277/1795579117403t46ce_PNG/129711929501658189_1624779145.png',
         url: 'https://naver.me/F8lk1cTS' },
       { id: 'bh_spao_fleece', name: '스파오 베이직 퍼플리스 집업', short: '스파오 베이직 퍼플리스 집업',
-        was: 29900, price: 24900, rate: '5%', rating: '4.85', reviews: '11,012',
+        was: 29900, price: 24900, off: 16, rate: '5%', rating: '4.85', reviews: '11,012',
         img: 'https://shop-phinf.pstatic.net/20260804_246/1785808912803eS2kY_JPEG/17780534488604779_1883848868.jpg',
         url: 'https://naver.me/GwfvGO4w' },
       { id: 'bh_spao_drawers', name: '스파오 남성 모달 드로즈 6팩', short: '스파오 남성 모달 드로즈 6팩',
-        was: 35900, price: 24900, rate: '5%', rating: '4.89', reviews: '21,805',
+        was: 35900, price: 24900, off: 30, rate: '5%', rating: '4.89', reviews: '21,805',
         img: 'https://shop-phinf.pstatic.net/20260226_221/1772062384844hP5Me_JPEG/10598352841892489_347511185.jpg',
         url: 'https://naver.me/I5wp6a6U' }
     ]
@@ -1785,15 +1792,15 @@ var BRAND_HALL = [
     point: '수수료 12% · 첫 매출이 난 브랜드, 4천~1만 원대 겨울 양말',
     products: [
       { id: 'bh_sk_cashmere', name: '삭피엔스 프리미엄 캐시미어 울양말 3켤레', short: '삭피엔스 캐시미어 울양말',
-        was: 7900, price: 5600, rate: '12%', rating: '4.79', reviews: '1,952',
+        was: 7900, price: 5600, off: 29, rate: '12%', rating: '4.79', reviews: '1,952',
         img: 'https://shop-phinf.pstatic.net/20251016_145/17606038326593SRT4_JPEG/5790328798139990_146859206.jpg',
         url: 'https://naver.me/56XWK4a7' },
       { id: 'bh_sk_cotton', name: '삭피엔스 프리미엄 웜 코튼 무압박 양말 3켤레', short: '삭피엔스 웜 코튼 양말',
-        was: 5900, price: 4600, rate: '12%', rating: '4.8', reviews: '4,583',
+        was: 5900, price: 4600, off: 22, rate: '12%', rating: '4.8', reviews: '4,583',
         img: 'https://shop-phinf.pstatic.net/20251002_1/1759363827337NDKmr_JPEG/42270492926435223_723311713.jpg',
         url: 'https://naver.me/GgUno7Ib' },
       { id: 'bh_sk_men8', name: '삭피엔스 남자 기능성 면양말 8켤레', short: '삭피엔스 남자 면양말 8켤레',
-        was: 26900, price: 16900, rate: '12%', rating: '4.85', reviews: '2,230',
+        was: 26900, price: 16900, off: 37, rate: '12%', rating: '4.85', reviews: '2,230',
         img: 'https://shop-phinf.pstatic.net/20260910_151/1789018104521jni7W_JPEG/123150938008954055_1648190970.jpg',
         url: 'https://naver.me/G9UkcT2Z' }
     ]
@@ -1804,15 +1811,15 @@ var BRAND_HALL = [
     point: '수수료 5% · 리뷰 1,700~3,400건의 방한 러닝 라인, 1만~3만 원대',
     products: [
       { id: 'bh_dc_tee', name: '데카트론 남성 하프집 러닝 긴팔 티 런 웜 100', short: '데카트론 하프집 러닝 티',
-        was: 21900, price: 18900, rate: '5%', rating: '4.8', reviews: '1,797',
+        was: 21900, price: 18900, off: 13, rate: '5%', rating: '4.8', reviews: '1,797',
         img: 'https://shop-phinf.pstatic.net/20260825_102/1787633210087EdUYN_JPEG/121765979240040316_956090469.jpeg',
         url: 'https://naver.me/GDQhF2T1' },
       { id: 'bh_dc_pants', name: '데카트론 남성 러닝 바지 방한 런 웜 100', short: '데카트론 방한 러닝 바지',
-        was: 34900, price: 31900, rate: '5%', rating: '4.82', reviews: '3,433',
+        was: 34900, price: 31900, off: 8, rate: '5%', rating: '4.82', reviews: '3,433',
         img: 'https://shop-phinf.pstatic.net/20231113_219/1699852090320bHXCT_JPEG/5691389141225111_1851739074.jpg',
         url: 'https://naver.me/GT4Bw3Wg' },
       { id: 'bh_dc_vest', name: '데카트론 남성 러닝 패딩 베스트 런 웜 500', short: '데카트론 러닝 패딩 베스트',
-        was: 44900, price: 32900, rate: '5%', rating: '4.85', reviews: '3,478',
+        was: 44900, price: 32900, off: 26, rate: '5%', rating: '4.85', reviews: '3,478',
         img: 'https://shop-phinf.pstatic.net/20260904_32/1788513313235uthVd_JPEG/14280087342729801_1950468865.jpeg',
         url: 'https://naver.me/5CCQf7FU' }
     ]
@@ -1823,11 +1830,11 @@ var BRAND_HALL = [
     point: '수수료 10% · 허리 편한 기모 코듀로이·데님, 2만 원대',
     products: [
       { id: 'bh_fn_corduroy', name: '피팅남 남자 라드 기모 코듀로이 밴딩팬츠', short: '피팅남 코듀로이 밴딩팬츠',
-        was: 33600, price: 25800, rate: '10%', rating: '4.81', reviews: '653',
+        was: 33600, price: 25800, off: 23, rate: '10%', rating: '4.81', reviews: '653',
         img: 'https://shop-phinf.pstatic.net/20261020_87/17924780456572F71l_JPEG/60494881761031543_517384300.jpg',
         url: 'https://naver.me/xvCmXDYX' },
       { id: 'bh_fn_denim', name: '피팅남 남자 런우 기모 일자 데님팬츠', short: '피팅남 런우 기모 데님',
-        was: 38800, price: 29800, rate: '10%', rating: '4.73', reviews: '576',
+        was: 38800, price: 29800, off: 23, rate: '10%', rating: '4.73', reviews: '576',
         img: 'https://shop-phinf.pstatic.net/20261002_199/1790938548609aOy6q_JPEG/30539756622816151_1140840721.jpg',
         url: 'https://naver.me/FyAS3gC7' }
     ]
@@ -2694,7 +2701,7 @@ function sizeLabel(it) {
    모든 버튼은 brandconnect.naver.com에서 실제 발급받은 naver.me 제휴 링크로 연결됩니다. */
 function brandProdHTML(b, p) {
   var isW = wished(p.id);
-  var off = p.was > p.price ? Math.round((1 - p.price / p.was) * 100) : 0;
+  var off = p.off || (p.was > p.price ? Math.round((1 - p.price / p.was) * 100) : 0);
   return '<div class="bprod">' +
     '<div class="bprod-pic"><img src="' + p.img + '?type=f500_500" alt="' + esc(p.name) + '" width="300" height="300" loading="lazy" decoding="async"></div>' +
     '<div class="bprod-body">' +
@@ -2733,7 +2740,7 @@ function renderBrands() {
   var total = 0;
   BRAND_HALL.forEach(function (b) { total += b.products.length; });
   box.innerHTML = backHTML('이전으로') +
-    '<div class="page-head">' +
+    '<div class="page-head bhall-intro">' +
       '<p class="bhall-eyebrow">NAVER BRAND CONNECT</p>' +
       '<h1 class="view-title">공식 브랜드관</h1>' +
       '<p class="page-lede">50대 데일리·모임용 가성비 공식 브랜드관 — 네이버 브랜드 커넥트에서 쇼핑 커넥트가 진행 중인 공식 브랜드 스토어 ' + BRAND_HALL.length + '곳의 대표 상품 ' + total + '개를 모았어요.</p>' +
