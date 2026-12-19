@@ -826,7 +826,7 @@ img, svg { display: block; }
   display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: stretch;
   border: 1px solid var(--line); border-radius: 16px; padding: 10px; background: rgba(255, 255, 255, .72);
 }
-.bprod-pic { border-radius: 12px; overflow: hidden; background: #F4EFE7; aspect-ratio: 1 / 1; }
+.bprod-pic { width: 100%; min-width: 0; align-self: start; border-radius: 12px; overflow: hidden; background: #F4EFE7; aspect-ratio: 1 / 1; }
 .bprod-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .bprod-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .bprod-name { margin: 0; font-size: .95rem; font-weight: 800; color: var(--navy); line-height: 1.4; letter-spacing: -0.01em; }
