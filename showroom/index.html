@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
 <title>영앤클래식 3D 쇼룸 | 걸어서 둘러보는 부티크</title>
-<meta name="description" content="영앤클래식 3D 쇼룸. 앱 설치 없이 브라우저에서 부티크 외관과 쇼윈도부터 여성·남성 클래식 존, 아우터·니트 쇼케이스, 백·슈즈·워치 라운지까지 걸어서 둘러보고 실제 상품의 네이버·쿠팡 구매 링크로 이어집니다.">
+<meta name="description" content="영앤클래식 럭셔리 3D 쇼룸. 아이보리 대리석 바닥과 버건디 런웨이, 딥네이비·샴페인 골드 아치 진열대가 있는 부티크를 걸어서 둘러보세요. 입구·01 영·트렌디·02 클래식 아우터·03 공식 브랜드관을 원클릭으로 오가고, 진열된 코디를 클릭하면 360° 뷰어에서 돌려보고 실제 네이버·쿠팡 제휴 링크로 이어집니다.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="영앤클래식 | 3D 쇼룸">
-<meta property="og:description" content="부티크 앞 거리에서 문을 열고 들어가 여성·남성 클래식 존과 아우터 쇼케이스, 액세서리 라운지를 걸어서 둘러보는 3D 쇼룸.">
+<meta property="og:description" content="아이보리 대리석 바닥과 버건디 런웨이, 딥네이비·샴페인 골드 아치 진열대가 있는 럭셔리 3D 부티크. 진열된 코디를 클릭하면 360° 뷰어로 돌려보고 제휴 링크로 이어집니다.">
 <meta property="og:image" content="https://byoorim09-bot.github.io/Mine-/looks/set_47.jpg">
 <meta property="og:url" content="https://byoorim09-bot.github.io/Mine-/showroom/">
 <meta name="theme-color" content="#FAF8F5">
@@ -53,7 +53,16 @@
   .tb-back svg{width:15px;height:15px}
   .tb-guide{padding:0 11px;font-size:12.5px}
   .tb-guide svg{width:15px;height:15px;color:var(--gold)}
-  .tb-back:active,.tb-guide:active{transform:scale(.96)}
+  .tb-back:active,.tb-guide:active,.tb-hall:active{transform:scale(.96)}
+  /* 공식 브랜드관 상단 버튼 (네이버 브랜드 커넥트 공식 스토어) */
+  .tb-hall{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;height:42px;padding:0 12px;border-radius:11px;
+    font-size:13px;font-weight:800;font-family:inherit;white-space:nowrap;cursor:pointer;letter-spacing:-.01em;
+    border:1px solid rgba(216,183,138,.85);
+    background:linear-gradient(180deg,#28375A 0%,#1B2742 100%);color:#F7E9CE;
+    box-shadow:0 8px 20px -16px rgba(30,42,74,.9);transition:transform .15s ease;
+  }
+  .tb-hall svg{width:14px;height:14px;color:var(--gold-2);flex:none}
   .tb-brand{margin:0 auto;text-align:center;line-height:1.15;min-width:0;pointer-events:none}
   .tb-brand b{display:block;font-family:"Cormorant Garamond",serif;font-size:16px;letter-spacing:.2em;color:var(--navy);font-weight:700}
   .tb-brand span{display:block;font-size:10px;letter-spacing:.14em;color:var(--gold);margin-top:2px;white-space:nowrap;font-weight:700}
@@ -72,6 +81,9 @@
   .hs:hover{background:var(--gold);border-color:#fff;color:#fff}
   .hs.hs-go{background:rgba(216,183,138,.96);color:#2B1E0C;border-color:#fff}
   .hs.hs-go i{background:#2B1E0C;animation:none}
+  .hs.hs-hall{background:linear-gradient(180deg,#C79A50,#A9773B);border-color:#FFF3DA;color:#fff;font-size:13.5px;padding:8px 15px 8px 11px}
+  .hs.hs-hall i{background:#FFF3DA;animation:pulse 2.4s infinite}
+  .hs.hs-hall:hover{background:linear-gradient(180deg,#D8AC66,#B8864B);color:#fff}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(216,183,138,.6)}70%{box-shadow:0 0 0 9px rgba(216,183,138,0)}100%{box-shadow:0 0 0 0 rgba(216,183,138,0)}}
 
   /* ---------- 안내 · 구역 ---------- */
@@ -173,14 +185,152 @@
   .nogl a.p{background:linear-gradient(180deg,#C79A50,#B8864B);color:#fff}
   .nogl a.s{background:rgba(30,42,74,.08);color:var(--navy);border:1px solid var(--line)}
 
+  /* ---------- 공식 브랜드관 패널 ---------- */
+  .bpanel{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#FAF8F5 0%,#F2ECE1 100%);
+    color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .bpanel[hidden]{display:none}
+  .bpanel-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;
+    padding:calc(8px + env(safe-area-inset-top,0px)) 12px 10px;
+    background:rgba(250,248,245,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .bp-back{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:44px;padding:0 12px 0 8px;border-radius:11px;
+    border:1px solid var(--line);background:rgba(255,253,249,.9);color:var(--navy);font-size:13.5px;font-weight:800;
+    font-family:inherit;cursor:pointer;white-space:nowrap;flex:none}
+  .bp-back svg{width:16px;height:16px}
+  .bp-title{flex:1;min-width:0;text-align:center;font-family:"Noto Serif KR",serif;font-size:16px;font-weight:700;color:var(--navy);
+    letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bp-x{width:44px;height:44px;flex:none;border-radius:11px;border:1px solid var(--line);background:rgba(255,253,249,.9);
+    color:var(--navy);font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center}
+  .bp-back:active,.bp-x:active{transform:scale(.96)}
+  .bp-wrap{width:min(1080px,100%);margin:0 auto;padding:16px 14px calc(28px + var(--safe-b))}
+  .bp-intro{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px 18px;
+    box-shadow:0 18px 40px -30px rgba(30,42,74,.55)}
+  .bp-eyebrow{margin:0 0 4px;font-family:"Cormorant Garamond",Georgia,serif;font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--gold)}
+  .bp-intro h1{margin:0 0 6px;font-family:"Noto Serif KR",serif;font-size:24px;color:var(--navy);letter-spacing:-.02em;line-height:1.3}
+  .bp-lede{margin:0;font-size:14.5px;line-height:1.65;color:#3E4452;font-weight:600;word-break:keep-all}
+  .bp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .bp-actions button,.bp-actions a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;
+    font-size:13.5px;font-weight:800;text-decoration:none;font-family:inherit;cursor:pointer}
+  .bp-actions .p{background:linear-gradient(180deg,#C79A50,#B8864B);color:#fff;border:1px solid transparent}
+  .bp-actions .s{background:rgba(30,42,74,.06);color:var(--navy);border:1px solid var(--line)}
+  .bp-note{margin:12px 0 16px;padding:12px 14px;border-radius:14px;background:rgba(184,134,75,.12);
+    border:1px dashed rgba(184,134,75,.55);color:#6E5127;font-size:12.5px;line-height:1.6;font-weight:700;word-break:keep-all}
+  .bp-brand{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 16px;
+    box-shadow:0 18px 40px -32px rgba(30,42,74,.55);scroll-margin-top:72px}
+  .bp-bhead{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+  .bp-bk{margin:0;font-size:11px;font-weight:800;color:var(--gold);letter-spacing:.04em}
+  .bp-brand h2{margin:2px 0 0;font-family:"Noto Serif KR",serif;font-size:19px;font-weight:700;color:var(--navy);letter-spacing:-.02em;line-height:1.3}
+  .bp-bstyle{margin:4px 0 0;font-size:13px;color:var(--ink-2);font-weight:600}
+  .bp-rate{flex:none;padding:6px 11px;border-radius:999px;white-space:nowrap;background:linear-gradient(160deg,#28375A 0%,#1A2440 100%);
+    color:#F7E9CE;font-size:12px;font-weight:800;border:1px solid rgba(216,183,138,.6)}
+  .bp-point{margin:10px 0 12px;font-size:13px;font-weight:700;color:#7A5626}
+  .bp-prods{display:grid;gap:10px;grid-template-columns:1fr}
+  .bp-prod{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:start;
+    border:1px solid rgba(184,134,75,.26);border-radius:16px;padding:10px;background:rgba(255,255,255,.74)}
+  .bp-pic{width:104px;height:104px;border-radius:12px;overflow:hidden;background:#F4EFE7}
+  .bp-pic img{width:100%;height:100%;object-fit:cover;display:block}
+  .bp-body{min-width:0;display:flex;flex-direction:column;gap:4px}
+  .bp-name{margin:0;font-size:14.5px;font-weight:800;color:var(--navy);line-height:1.4;letter-spacing:-.01em;word-break:keep-all}
+  .bp-price{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px}
+  .bp-price b{font-size:18px;font-weight:900;color:var(--navy);letter-spacing:-.02em}
+  .bp-price del{font-size:12px;color:var(--ink-2)}
+  .bp-off{font-size:13px;font-weight:900;color:#B23A1E}
+  .bp-meta{margin:0;font-size:12px;color:var(--ink-2);font-weight:600}
+  .bp-meta span{color:var(--gold)}
+  .bp-btns{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+  .bp-go{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:46px;padding:8px 12px;
+    border-radius:10px;background:#2A3F6E;color:#fff;font-size:13.5px;font-weight:800;text-decoration:none;text-align:center;line-height:1.25;word-break:keep-all}
+  .bp-go:active{transform:scale(.98)}
+  .bp-foot{margin:4px 2px 0;font-size:12px;line-height:1.65;color:var(--ink-2);word-break:keep-all}
+  @media (min-width:700px){
+    .bp-prods{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .bp-brand h2{font-size:21px}
+    .bp-intro h1{font-size:28px}
+  }
+  @media (min-width:1040px){
+    .bp-prods{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .bp-prod{grid-template-columns:1fr}
+    .bp-pic{width:100%;height:auto;aspect-ratio:4/3}
+  }
+  @media (max-width:719px){
+    .bp-wrap{padding:12px 10px calc(24px + var(--safe-b))}
+    .bp-intro{padding:14px;border-radius:16px}
+    .bp-intro h1{font-size:21px}
+    .bp-lede{font-size:13.5px}
+    .bp-brand{padding:13px;border-radius:16px}
+    .bp-brand h2{font-size:17.5px}
+    .bp-prod{grid-template-columns:96px minmax(0,1fr);gap:10px;padding:9px}
+    .bp-pic{width:96px;height:96px}
+    .bp-name{font-size:14px}
+    .bp-price b{font-size:17px}
+    .bp-go{font-size:13px;min-height:48px}
+    .bp-title{font-size:15px}
+  }
+
+  /* ---------- 360° 뷰어 모달 ---------- */
+  .vmodal{position:fixed;inset:0;z-index:62;background:linear-gradient(180deg,#FAF8F5 0%,#EFE7DA 100%);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .vmodal[hidden]{display:none}
+  .vm-wrap{width:min(1060px,100%);margin:0 auto;padding:14px 14px calc(26px + var(--safe-b));display:grid;gap:14px;grid-template-columns:1fr}
+  .vm-stage{position:relative;border-radius:20px;overflow:hidden;background:radial-gradient(90% 80% at 50% 25%,#FFFDF8 0%,#F1E8D8 60%,#E2D5BF 100%);border:1px solid var(--line);box-shadow:0 22px 50px -34px rgba(30,42,74,.7);aspect-ratio:1/1;min-height:320px;width:100%}
+  .vm-stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  .vm-stage canvas:active{cursor:grabbing}
+  .vm-fallback{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;padding:16px;text-align:center}
+  .vm-fallback[hidden]{display:none}
+  .vm-fallback img{max-width:100%;max-height:76%;border-radius:14px;box-shadow:0 14px 30px -18px rgba(30,42,74,.7)}
+  .vm-fallback p{margin:0;font-size:12.5px;color:var(--ink-2);font-weight:600}
+  .vm-badge{position:absolute;left:12px;top:12px;padding:5px 10px;border-radius:999px;background:rgba(30,42,74,.88);color:#F7E9CE;font-size:12px;font-weight:800;letter-spacing:.06em;border:1px solid rgba(216,183,138,.7);pointer-events:none}
+  .vm-hint{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(255,253,249,.94);border:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--navy);white-space:nowrap;pointer-events:none;transition:opacity .5s ease}
+  .vm-hint.off{opacity:0}
+  .vm-ctrl{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:8px;padding:0 10px}
+  .vm-ctrl button{height:42px;min-width:46px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:rgba(255,253,249,.94);color:var(--navy);font-size:13px;font-weight:800;font-family:inherit;cursor:pointer;backdrop-filter:blur(8px)}
+  .vm-ctrl button[aria-pressed="true"]{background:linear-gradient(180deg,#28375A,#1B2742);color:#F7E9CE;border-color:rgba(216,183,138,.7)}
+  .vm-ctrl button:active{transform:scale(.95)}
+  .vm-info{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px 18px;box-shadow:0 18px 40px -32px rgba(30,42,74,.55)}
+  .vm-k{margin:0 0 4px;font-family:"Cormorant Garamond",Georgia,serif;font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--gold)}
+  .vm-info h2{margin:0 0 6px;font-family:"Noto Serif KR",serif;font-size:21px;color:var(--navy);letter-spacing:-.02em;line-height:1.35}
+  .vm-price{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--gold)}
+  .vm-price em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--ink-2);margin-left:5px}
+  .vm-desc{margin:0;font-size:14px;line-height:1.7;color:#3E4452;word-break:keep-all}
+  .vm-comp{margin:10px 0 0;font-size:13px;line-height:1.65;color:var(--ink-2);word-break:keep-all}
+  .vm-comp b{color:var(--navy)}
+  .vm-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .vm-links a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:8px 16px;border-radius:10px;font-size:14px;font-weight:800;text-decoration:none;flex:1 1 140px;text-align:center;line-height:1.25;word-break:keep-all}
+  .vm-links a.p{background:linear-gradient(180deg,#C79A50,#B8864B);color:#fff}
+  .vm-links a.c{background:#2A3F6E;color:#fff}
+  .vm-links a.s{background:rgba(30,42,74,.06);color:var(--navy);border:1px solid var(--line)}
+  .vm-tag{display:block;margin:12px 0 0;font-size:11.5px;line-height:1.55;color:#8A6A46;background:rgba(184,134,75,.10);border:1px dashed rgba(184,134,75,.45);border-radius:8px;padding:8px 10px;word-break:keep-all}
+  @media (min-width:820px){
+    .vm-wrap{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start;padding-top:18px}
+    .vm-info{padding:20px 22px}
+  }
   @media (max-width:430px){
-    .tb-brand b{font-size:13px;letter-spacing:.14em}
+    .vm-info h2{font-size:19px}
+  }
+
+  @media (max-width:600px){
+    .tb-back .tb-lbl{display:none}
+    .tb-guide span{display:none}
+    .topbar{gap:6px;padding-left:8px;padding-right:8px}
+  }
+  @media (max-width:520px){
+    .zonebar .in{width:100%;gap:4px;padding:5px}
+    .zonebar button{flex:1 1 0;min-width:0;padding:0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.18;gap:1px;font-size:11.5px;height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .zonebar button small{display:block;font-size:9px;margin:0;opacity:.62;letter-spacing:.08em}
+    .zonebar button.on small{opacity:.9}
+  }
+  @media (max-width:430px){
+    .tb-brand b{font-size:12.5px;letter-spacing:.1em}
     .tb-brand span{display:none}
     .tb-back{font-size:12px;padding:0 9px 0 7px;height:40px}
     .tb-guide{font-size:11.5px;padding:0 9px;height:40px}
     .tb-guide span{display:none}
+    .tb-hall{height:40px;padding:0 9px;font-size:11.5px;gap:4px}
+    .tb-hall svg{width:13px;height:13px}
     .info h3{font-size:15.5px}
     .info p{font-size:12.2px}
+  }
+  @media (max-width:380px){
+    .tb-brand b{font-size:11px;letter-spacing:.05em}
+    .tb-hall{font-size:10.5px;padding:0 7px}
   }
   @media (max-width:600px){
     .info{left:10px;right:10px;width:auto;bottom:calc(66px + var(--safe-b));max-height:56vh}
@@ -200,9 +350,13 @@
   <header class="topbar">
     <a class="tb-back" href="../" aria-label="영앤클래식 코디북 홈으로 이동">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 8 12l6.5 7"/></svg>
-      코디북 홈
+      <span class="tb-lbl">코디북 홈</span>
     </a>
     <div class="tb-brand"><b>YOUNG &amp; CLASSIC</b><span>3D SHOWROOM · 영앤클래식</span></div>
+    <button type="button" class="tb-hall" id="hallBtn" aria-label="공식 브랜드관 열기" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 5.6 4h12.8L20 9.5"/><path d="M4 9.5h16v1.8a2.2 2.2 0 0 1-4.4 0 2.2 2.2 0 0 1-4.4 0 2.2 2.2 0 0 1-4.4 0H4z"/><path d="M5.5 13.5V20h13v-6.5"/></svg>
+      <span>공식 브랜드관</span>
+    </button>
     <button type="button" class="tb-guide" id="guideBtn" aria-label="구매 링크 안내">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v5.2"/><path d="M12 7.9v.2"/></svg>
       <span>구매 안내</span>
@@ -229,6 +383,51 @@
 
   <nav class="zonebar" id="zonebar"><div class="in" id="zoneIn"></div></nav>
 
+  <section class="bpanel" id="bpanel" role="dialog" aria-modal="true" aria-labelledby="bpTitle" hidden>
+    <div class="bpanel-top">
+      <button type="button" class="bp-back" id="bpanelBack" aria-label="3D 쇼룸으로 돌아가기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 8 12l6.5 7"/></svg>
+        <span>쇼룸으로</span>
+      </button>
+      <div class="bp-title" id="bpTitle">공식 브랜드관</div>
+      <button type="button" class="bp-x" id="bpanelX" aria-label="공식 브랜드관 닫기">✕</button>
+    </div>
+    <div class="bp-wrap" id="bpanelBody"></div>
+  </section>
+
+  <section class="vmodal" id="vmodal" role="dialog" aria-modal="true" aria-labelledby="vTitle" hidden>
+    <div class="bpanel-top">
+      <button type="button" class="bp-back" id="vmodalBack" aria-label="360도 뷰어 닫고 쇼룸으로 돌아가기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 8 12l6.5 7"/></svg>
+        <span>쇼룸으로</span>
+      </button>
+      <div class="bp-title" id="vTitle">360° 뷰어</div>
+      <button type="button" class="bp-x" id="vmodalX" aria-label="360도 뷰어 닫기">✕</button>
+    </div>
+    <div class="vm-wrap">
+      <div class="vm-stage" id="vmStage">
+        <canvas id="vc" aria-label="360도로 돌려볼 수 있는 3D 착장 뷰어"></canvas>
+        <div class="vm-fallback" id="vFallback" hidden><img id="vFallbackImg" alt="착장 사진"><p>이 기기에서는 360° 3D를 열 수 없어 사진으로 보여드려요.</p></div>
+        <span class="vm-badge">360°</span>
+        <div class="vm-hint" id="vHint">드래그해서 360°로 돌려보세요</div>
+        <div class="vm-ctrl">
+          <button type="button" id="vLeft" aria-label="왼쪽으로 돌리기">↺</button>
+          <button type="button" id="vAuto" aria-pressed="true">자동 회전</button>
+          <button type="button" id="vRight" aria-label="오른쪽으로 돌리기">↻</button>
+        </div>
+      </div>
+      <div class="vm-info">
+        <p class="vm-k" id="vK"></p>
+        <h2 id="vN"></h2>
+        <p class="vm-price" id="vP"></p>
+        <p class="vm-desc" id="vB"></p>
+        <p class="vm-comp" id="vC"></p>
+        <div class="vm-links" id="vLinks"></div>
+        <p class="vm-tag" id="vTag"></p>
+      </div>
+    </div>
+  </section>
+
   <div class="boot" id="boot">
     <div>
       <div class="mark">YOUNG &amp; CLASSIC</div>
@@ -250,6 +449,7 @@
 
 <script src="assets/three.min.js"></script>
 <script src="assets/catalog.js"></script>
+<script src="assets/brandhall.js"></script>
 <script src="assets/showroom.js"></script>
 </body>
 </html>

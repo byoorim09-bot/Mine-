@@ -11,6 +11,10 @@
   var T = window.THREE;
   var doc = document;
   var YC = window.YC || { items: {}, looks: {} };
+  /* 공식 브랜드관 — 네이버 브랜드 커넥트 공식 브랜드 스토어 4곳 · 대표 상품 11개 (assets/brandhall.js) */
+  var HALL = window.YC_BRAND_HALL || [];
+  var BRAND_NOTE = window.YC_BRAND_NOTE || '이 페이지의 쇼핑 링크는 네이버 브랜드 커넥트 활동의 일환으로, 구매 시 수수료를 받을 수 있습니다.';
+  var BRAND_SHORT = { spao: '스파오', sakpiens: '삭피엔스', decathlon: '데카트론', fittingnam: '피팅남' };
   var bootEl = doc.getElementById('boot');
   var noglEl = doc.getElementById('nogl');
   var canvas = doc.getElementById('c');
@@ -326,6 +330,86 @@
     return c;
   }
 
+  /* ---------- 공식 브랜드관 부스 간판 (네이버 브랜드 커넥트) ---------- */
+  function brandBoothSignCanvas() {
+    var Wc = 1600, Hc = 260, c = cvs(Wc, Hc), g = c.getContext('2d');
+    var gr = g.createLinearGradient(0, 0, 0, Hc);
+    gr.addColorStop(0, '#1A2440'); gr.addColorStop(0.55, '#16203A'); gr.addColorStop(1, '#1E2A4A');
+    g.fillStyle = gr; g.fillRect(0, 0, Wc, Hc);
+    g.strokeStyle = 'rgba(216,183,138,.85)'; g.lineWidth = 4; g.strokeRect(10, 10, Wc - 20, Hc - 20);
+    g.strokeStyle = 'rgba(216,183,138,.35)'; g.lineWidth = 1.5; g.strokeRect(20, 20, Wc - 40, Hc - 40);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#E7C98F';
+    g.font = '600 84px "Cormorant Garamond", Georgia, serif';
+    spaced(g, 'OFFICIAL BRAND HALL', Wc / 2, Hc * 0.40, 14);
+    g.fillStyle = 'rgba(246,238,222,.95)';
+    g.font = '600 42px "Noto Serif KR", Georgia, serif';
+    g.fillText('공식 브랜드관 · 네이버 브랜드 커넥트', Wc / 2, Hc * 0.73);
+    return c;
+  }
+
+  /* ---------- 공식 브랜드관 부스 — 브랜드 명패 ---------- */
+  function brandPlateCanvas(name, sub) {
+    var Wc = 640, Hc = 160, c = cvs(Wc, Hc), g = c.getContext('2d');
+    g.fillStyle = '#16203A'; g.fillRect(0, 0, Wc, Hc);
+    g.strokeStyle = 'rgba(216,183,138,.78)'; g.lineWidth = 4; g.strokeRect(7, 7, Wc - 14, Hc - 14);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#EFDDB8';
+    var len = String(name || '').length;
+    var fs = len > 11 ? 42 : (len > 9 ? 46 : 54);
+    g.font = '700 ' + fs + 'px "Noto Sans KR", sans-serif';
+    g.fillText(String(name || 'OFFICIAL'), Wc / 2, Hc * 0.40);
+    if (sub) {
+      g.fillStyle = 'rgba(216,183,138,.95)';
+      g.font = '600 30px "Noto Sans KR", sans-serif';
+      g.fillText(String(sub), Wc / 2, Hc * 0.74);
+    }
+    return c;
+  }
+
+  /* ---------- 공식 브랜드관 부스 — 행거에 거는 브랜드 카드 ---------- */
+  function brandHangCanvas(b) {
+    var Wc = 384, Hc = 512, c = cvs(Wc, Hc), g = c.getContext('2d');
+    g.fillStyle = '#FFFDF8'; g.fillRect(0, 0, Wc, Hc);
+    g.strokeStyle = 'rgba(184,134,75,.78)'; g.lineWidth = 6; g.strokeRect(8, 8, Wc - 16, Hc - 16);
+    g.fillStyle = '#F1E6D2'; g.fillRect(14, 14, Wc - 28, 92);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#B8864B';
+    g.font = '700 28px "Noto Sans KR", sans-serif';
+    g.fillText('OFFICIAL STORE', Wc / 2, 60);
+    var short = BRAND_SHORT[b.id] || b.name;
+    g.fillStyle = '#1E2A4A';
+    g.font = '800 ' + (String(short).length > 4 ? 62 : 80) + 'px "Noto Serif KR", serif';
+    g.fillText(short, Wc / 2, 232);
+    g.fillStyle = '#B8864B';
+    g.font = '700 30px "Noto Sans KR", sans-serif';
+    g.fillText('대표 상품 ' + b.products.length + '개', Wc / 2, 330);
+    g.fillStyle = '#5B6272';
+    g.font = '600 26px "Noto Sans KR", sans-serif';
+    g.fillText('수수료 ' + b.rateLabel, Wc / 2, 380);
+    g.strokeStyle = 'rgba(184,134,75,.45)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(80, 418); g.lineTo(Wc - 80, 418); g.stroke();
+    g.fillStyle = '#1E2A4A';
+    g.font = '600 22px "Cormorant Garamond", Georgia, serif';
+    spaced(g, 'NAVER BRAND CONNECT', Wc / 2, 456, 3);
+    return c;
+  }
+
+  /* ---------- 공식 브랜드관 부스 — 안내 콘솔 명패 ---------- */
+  function brandKioskCanvas(stores, prods) {
+    var Wc = 900, Hc = 180, c = cvs(Wc, Hc), g = c.getContext('2d');
+    g.fillStyle = '#1A2440'; g.fillRect(0, 0, Wc, Hc);
+    g.strokeStyle = 'rgba(216,183,138,.8)'; g.lineWidth = 4; g.strokeRect(7, 7, Wc - 14, Hc - 14);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#EFDDB8';
+    g.font = '700 46px "Noto Sans KR", sans-serif';
+    g.fillText('공식 브랜드관 · ' + stores + '개 스토어 ' + prods + '개 상품', Wc / 2, Hc * 0.40);
+    g.fillStyle = 'rgba(216,183,138,.95)';
+    g.font = '600 28px "Noto Sans KR", sans-serif';
+    g.fillText('둘러보다 마음에 드는 상품을 눌러 제휴 링크로 이동하세요', Wc / 2, Hc * 0.72);
+    return c;
+  }
+
   /* ---------- 입간판 (외관) ---------- */
   function aFrameCanvas() {
     var Wc = 640, Hc = 840, c = cvs(Wc, Hc), g = c.getContext('2d');
@@ -432,6 +516,12 @@
   }
 
   var TEX = {};
+  var boothTex = [];
+  function boothCanvasTex(make) {
+    var t = tex(make(), 1, 1);
+    boothTex.push({ t: t, make: make });
+    return t;
+  }
   TEX.marble = tex(marbleCanvas(), 5, 3.8);
   TEX.marbleSmall = tex(marbleCanvas(), 1, 1);
   TEX.plaster = tex(plasterCanvas(), 4, 2);
@@ -445,11 +535,16 @@
   TEX.city = tex(cityCanvas(), 1, 1);
   TEX.sign = tex(signCanvas(), 1, 1);
   TEX.brandWall = tex(brandWallCanvas(), 1, 1);
+  TEX.brandBooth = tex(brandBoothSignCanvas(), 1, 1);
   TEX.aFrame = tex(aFrameCanvas(), 1, 1);
   TEX.mat = tex(matCanvas(), 1, 1);
   TEX.woolCream = tex(woolCanvas('#EFE6D6'), 2, 2);
   TEX.woolNavy = tex(woolCanvas('#2A3450'), 2, 2);
   TEX.woolCamel = tex(woolCanvas('#C0A379'), 2, 2);
+  /* 럭셔리 부티크 — 버건디 카펫 런웨이 · 초콜릿 울 · 크리스탈 */
+  TEX.runwayBurg = tex(woolCanvas('#6B1E2C', 'rgba(190,120,120,.16)'), 3, 8);
+  TEX.woolChoco = tex(woolCanvas('#4A3022'), 2, 2);
+  TEX.woolBurg = tex(woolCanvas('#7A2438'), 2, 2);
 
   /* =====================================================================
      재질
@@ -481,11 +576,20 @@
     woolCream: std({ map: TEX.woolCream, roughness: 0.95 }),
     woolNavy: std({ map: TEX.woolNavy, roughness: 0.95 }),
     woolCamel: std({ map: TEX.woolCamel, roughness: 0.95 }),
+    runwayBurg: std({ map: TEX.runwayBurg, roughness: 0.96 }),
+    woolChoco: std({ map: TEX.woolChoco, roughness: 0.95 }),
+    woolBurg: std({ map: TEX.woolBurg, roughness: 0.95 }),
+    velvetBurg: std({ color: 0x5E1A28, roughness: 0.94 }),
+    archNavy: std({ color: 0x1B2745, roughness: 0.78, metalness: 0.06 }),
+    archInner: std({ color: 0xF7E9D0, emissive: 0xFFE9C2, emissiveIntensity: 0.55, roughness: 0.8 }),
+    crystal: std({ color: 0xFFF8EC, emissive: 0xFFF1D8, emissiveIntensity: 1.1, roughness: 0.22, transparent: true, opacity: 0.9 }),
+    chocoPlain: std({ color: 0x4A3022, roughness: 0.95 }),
     card: std({ color: 0xFFFDF8, roughness: 0.82 }),
     cardEdge: std({ color: 0xE7DCC8, roughness: 0.7 }),
     mat: std({ map: TEX.mat, roughness: 0.85 }),
     signBoard: std({ map: TEX.sign, roughness: 0.45, emissive: 0xffffff, emissiveIntensity: 0.85, emissiveMap: TEX.sign }),
     brandWall: std({ map: TEX.brandWall, transparent: true, roughness: 0.7, emissive: 0xffffff, emissiveIntensity: 0.5, emissiveMap: TEX.brandWall, depthWrite: false }),
+    brandBooth: std({ map: TEX.brandBooth, roughness: 0.45, emissive: 0xffffff, emissiveIntensity: 0.72, emissiveMap: TEX.brandBooth }),
     aFrame: std({ map: TEX.aFrame, roughness: 0.6, emissive: 0xffffff, emissiveIntensity: 0.16, emissiveMap: TEX.aFrame }),
     lampWarm: std({ color: 0xFFF6E6, emissive: 0xFFE7C0, emissiveIntensity: 2.1, roughness: 0.5 }),
     lampSoft: std({ color: 0xFFFAF0, emissive: 0xFFF2DC, emissiveIntensity: 1.5, roughness: 0.6 }),
@@ -714,6 +818,84 @@
     glow.userData.noShadow = 1;
     g.add(glow);
     g.position.set(x, y, z);
+    return g;
+  }
+
+  /* ---------- 샹들리에 (황동 2단 링 + 크리스탈 드롭) ---------- */
+  function chandelier(x, y, z, r) {
+    var g = new T.Group();
+    /* 천장까지 올라가는 황동 로드 */
+    g.add(cyl(0.022, 0.022, 1.75, 8, M.brass, 0, 0.85, 0));
+    g.add(cyl(0.11, 0.07, 0.08, 14, M.brass, 0, 1.7, 0));
+    /* 2단 황동 링 */
+    var r1 = new T.Mesh(new T.TorusGeometry(r, 0.024, 8, 36), M.brass);
+    r1.rotation.x = Math.PI / 2; g.add(r1);
+    var r2 = new T.Mesh(new T.TorusGeometry(r * 0.66, 0.02, 8, 30), M.brass);
+    r2.rotation.x = Math.PI / 2; r2.position.y = 0.17; g.add(r2);
+    var r3 = new T.Mesh(new T.TorusGeometry(r * 0.34, 0.018, 8, 24), M.brass);
+    r3.rotation.x = Math.PI / 2; r3.position.y = 0.33; g.add(r3);
+    /* 스포크 */
+    for (var s = 0; s < 6; s++) {
+      var sa = (s / 6) * Math.PI * 2;
+      var sp = box(r * 0.9, 0.012, 0.012, M.brass, Math.cos(sa) * r * 0.5, 0.02 + (s % 2) * 0.16, Math.sin(sa) * r * 0.5);
+      sp.rotation.y = -sa; g.add(sp);
+    }
+    /* 크리스탈 드롭 */
+    var drops = 26;
+    for (var i = 0; i < drops; i++) {
+      var a = (i / drops) * Math.PI * 2;
+      var rr = (i % 2) ? r * 0.97 : r * 0.64;
+      var dy = (i % 2) ? -0.07 : 0.1;
+      var dr = mesh(new T.SphereGeometry(0.034, 6, 5), M.crystal, Math.cos(a) * rr, dy - (i % 3) * 0.03, Math.sin(a) * rr);
+      dr.scale.y = 1.9;
+      dr.userData.noShadow = 1;
+      g.add(dr);
+    }
+    /* 중앙 글로우 */
+    var glow = mesh(new T.SphereGeometry(r * 0.24, 14, 12), M.lampWarm, 0, 0.02, 0);
+    glow.userData.noShadow = 1; g.add(glow);
+    g.position.set(x, y, z);
+    return g;
+  }
+
+  /* ---------- 딥네이비 · 샴페인 골드 아치 진열대 ---------- */
+  function archDisplay(w, h, opts) {
+    opts = opts || {};
+    var g = new T.Group();
+    var r = w / 2;
+    function archShape(ww, hh, rr) {
+      var sh = new T.Shape();
+      sh.moveTo(-ww / 2, 0); sh.lineTo(ww / 2, 0); sh.lineTo(ww / 2, hh);
+      sh.absarc(0, hh, rr, 0, Math.PI, false);
+      sh.lineTo(-ww / 2, 0);
+      return sh;
+    }
+    /* 딥네이비 아치 패널 */
+    var panel = new T.Mesh(new T.ShapeGeometry(archShape(w, h, r)), M.archNavy);
+    panel.position.z = 0.02; panel.receiveShadow = !MOB; g.add(panel);
+    /* 샴페인 골드 내부 백라이트 패널 */
+    var iw = w - 0.34, ir = iw / 2;
+    var inner = new T.Mesh(new T.ShapeGeometry(archShape(iw, h - 0.1, ir)), M.archInner);
+    inner.position.z = 0.045; inner.userData.noShadow = 1; g.add(inner);
+    /* 샴페인 골드 아치 프레임 — 좌우 기둥 + 반원 아치 */
+    [-1, 1].forEach(function (s) {
+      g.add(box(0.09, h, 0.16, M.goldSoft, s * (w / 2 - 0.045), h / 2, 0.09));
+      g.add(box(0.055, h - 0.05, 0.05, M.gold, s * (iw / 2 + 0.03), (h - 0.05) / 2, 0.085));
+    });
+    var arc = new T.Mesh(new T.TorusGeometry(r - 0.045, 0.05, 10, 40, Math.PI), M.goldSoft);
+    arc.position.set(0, h, 0.09); g.add(arc);
+    var arcIn = new T.Mesh(new T.TorusGeometry(ir + 0.02, 0.026, 8, 36, Math.PI), M.gold);
+    arcIn.position.set(0, h - 0.1, 0.085); g.add(arcIn);
+    /* 대리석 받침 + 금장 상단 장식 */
+    g.add(box(w + 0.2, 0.14, 0.34, M.marbleTop, 0, 0.07, 0.09));
+    g.add(box(w + 0.12, 0.05, 0.24, M.goldSoft, 0, 0.145, 0.09));
+    var cap = new T.Mesh(new T.SphereGeometry(0.075, 12, 8), M.gold);
+    cap.position.set(0, h + r + 0.03, 0.09); g.add(cap);
+    /* 아치 상단 미니 스포트 */
+    g.add(cyl(0.04, 0.035, 0.09, 8, M.navyDeep, 0, h + r - 0.44, 0.16));
+    var dl = cyl(0.05, 0.05, 0.02, 8, M.lampWarm, 0, h + r - 0.49, 0.16);
+    dl.userData.noShadow = 1; g.add(dl);
+    g.userData.archH = h; g.userData.archR = r; g.userData.innerW = iw;
     return g;
   }
 
@@ -1046,6 +1228,89 @@
   var IX1 = -10.5, IX2 = 10.5, IZ1 = -8.0, IZ2 = 7.6;
   var BLOCKS = [];
 
+  /* =====================================================================
+     공식 브랜드관 부스 — 부티크 안 남동쪽 (네이버 브랜드 커넥트 공식 스토어 4곳)
+     ===================================================================== */
+  var BRAND_BOOTH = { x: 6.2, z: 5.25 };
+  function buildBrandBooth(sc) {
+    var g = new T.Group();
+    var totalProds = 0;
+    HALL.forEach(function (b) { totalProds += b.products.length; });
+
+    /* 바닥 플랫폼(대리석) + 네이비 러그 + 금장 라인 */
+    g.add(box(4.8, 0.05, 1.7, M.marbleTop, 0, 0.025, 0));
+    g.add(box(4.5, 0.02, 1.4, M.velvetNavy, 0, 0.055, 0.03));
+    g.add(box(4.56, 0.012, 0.05, M.goldSoft, 0, 0.07, -0.68));
+
+    /* 뒤판 (네이비 벽) + 걸래받이 + 금장 몰딩 */
+    g.add(box(4.6, 2.5, 0.14, M.navy, 0, 1.42, 0.72));
+    g.add(box(4.72, 0.18, 0.2, M.navyDeep, 0, 0.09, 0.72));
+    g.add(box(4.72, 0.07, 0.24, M.goldSoft, 0, 2.7, 0.72));
+    /* 좌우 황동 기둥 */
+    [-2.3, 2.3].forEach(function (x) {
+      g.add(cyl(0.05, 0.05, 2.68, 12, M.brass, x, 1.34, 0.72));
+      g.add(box(0.14, 0.06, 0.14, M.goldSoft, x, 0.05, 0.72));
+      g.add(box(0.14, 0.06, 0.14, M.goldSoft, x, 2.7, 0.72));
+    });
+
+    /* 상단 간판 — OFFICIAL BRAND HALL */
+    var sign = box(4.5, 0.7, 0.1, M.brandBooth, 0, 3.08, 0.68);
+    sign.userData.noShadow = 1;
+    g.add(sign);
+    g.add(box(4.6, 0.05, 0.16, M.goldSoft, 0, 3.45, 0.68));
+    [-1.5, 1.5].forEach(function (x) {
+      g.add(cyl(0.045, 0.045, 0.12, 8, M.navyDeep, x, 3.58, 0.82));
+      var l = cyl(0.07, 0.055, 0.09, 10, M.lampWarm, x, 3.5, 0.82);
+      l.userData.noShadow = 1; g.add(l);
+    });
+
+    /* 브랜드별 행거 스테이션 4곳 (명패 · 황동 레일 · 브랜드 카드) */
+    var xs = [-1.65, -0.55, 0.55, 1.65];
+    HALL.slice(0, 4).forEach(function (b, i) {
+      var x = xs[i];
+      g.add(box(1.02, 0.26, 0.03, std({ map: boothCanvasTex(function () { return brandPlateCanvas(b.name, '수수료 ' + b.rateLabel); }), roughness: 0.55 }), x, 2.34, 0.64));
+      var rail = cyl(0.015, 0.015, 0.94, 8, M.brass, x, 1.98, 0.45);
+      rail.rotation.z = Math.PI / 2;
+      g.add(rail);
+      [-0.42, 0.42].forEach(function (o) {
+        g.add(cyl(0.012, 0.012, 0.26, 6, M.brass, x + o, 1.85, 0.6));
+      });
+      var cardMat = std({ map: boothCanvasTex(function () { return brandHangCanvas(b); }), roughness: 0.82 });
+      var n = Math.max(1, b.products.length);
+      var span = 0.68;
+      for (var k = 0; k < n; k++) {
+        var cx = x + (n === 1 ? 0 : -span / 2 + (span * k) / (n - 1));
+        var card = box(0.3, 0.4, 0.025, cardMat, cx, 1.54, 0.45);
+        card.rotation.y = (k % 2 ? -1 : 1) * 0.05;
+        g.add(card);
+        g.add(cyl(0.005, 0.005, 0.16, 6, M.brass, cx, 1.79, 0.45));
+      }
+      g.add(cyl(0.035, 0.035, 0.08, 8, M.black, x, 2.52, 0.55));
+      var lens = cyl(0.04, 0.04, 0.02, 8, M.lampWarm, x, 2.47, 0.55);
+      lens.userData.noShadow = 1; g.add(lens);
+    });
+
+    /* 앞쪽 안내 콘솔 (월넛 + 대리석 상판 + 안내 명패) */
+    g.add(box(1.9, 0.78, 0.42, M.walnutBig, 0, 0.39, -0.52));
+    g.add(box(2.0, 0.06, 0.5, M.marbleTop, 0, 0.81, -0.52));
+    g.add(box(1.86, 0.03, 0.44, M.goldSoft, 0, 0.77, -0.52));
+    var kioskMat = std({ map: boothCanvasTex(function () { return brandKioskCanvas(HALL.length, totalProds); }), roughness: 0.5, emissive: 0xffffff, emissiveIntensity: 0.32 });
+    kioskMat.emissiveMap = kioskMat.map;
+    var kiosk = box(1.6, 0.32, 0.03, kioskMat, 0, 0.44, -0.735);
+    kiosk.userData.noShadow = 1;
+    g.add(kiosk);
+
+    g.position.set(BRAND_BOOTH.x, 0, BRAND_BOOTH.z);
+    sc.add(castOn(g));
+
+    /* 부스 전용 조명 */
+    var bl = new T.PointLight(0xFFE9CC, 6, 7, 2);
+    bl.position.set(BRAND_BOOTH.x, 2.55, BRAND_BOOTH.z - 1.75);
+    sc.add(bl);
+
+    BLOCKS.push({ x1: BRAND_BOOTH.x - 2.45, x2: BRAND_BOOTH.x + 2.45, z1: BRAND_BOOTH.z - 0.95, z2: BRAND_BOOTH.z + 0.95 });
+  }
+
   function buildInside() {
     var sc = new T.Scene();
     if (envRT) sc.environment = envRT;
@@ -1070,9 +1335,12 @@
     /* ---- 바닥 (대리석) ---- */
     var fl = plane(IX2 - IX1, IZ2 - IZ1, M.marble, 0, 0, (IZ1 + IZ2) / 2, -Math.PI / 2);
     fl.receiveShadow = !MOB; sc.add(fl);
-    /* 중앙 러너 (울) */
-    sc.add(plane(3.4, 12.4, M.woolCream, 0, 0.006, -0.6, -Math.PI / 2));
-    sc.add(plane(3.8, 12.8, std({ color: 0xCBB89C, roughness: 0.9 }), 0, 0.004, -0.6, -Math.PI / 2));
+    /* 버건디 카펫 런웨이 + 샴페인 골드 테두리 */
+    sc.add(plane(3.86, 13.7, std({ color: 0xD8B78A, roughness: 0.55, metalness: 0.4 }), 0, 0.004, -0.15, -Math.PI / 2));
+    sc.add(plane(3.6, 13.44, M.runwayBurg, 0, 0.007, -0.15, -Math.PI / 2));
+    [-1.74, 1.74].forEach(function (x) {
+      sc.add(plane(0.07, 13.44, M.goldSoft, x, 0.011, -0.15, -Math.PI / 2));
+    });
 
     /* ---- 천장 ---- */
     sc.add(plane(IX2 - IX1, IZ2 - IZ1, M.ivory, 0, IH, (IZ1 + IZ2) / 2, Math.PI / 2));
@@ -1147,28 +1415,30 @@
       BLOCKS.push({ x1: n.x - 0.4, x2: n.x + 0.4, z1: -7.25, z2: -6.45 });
     });
 
-    /* ---- 아우터 존 가운데 낮은 진열대 (접힌 니트) ---- */
-    (function () {
-      var g = new T.Group();
-      g.add(cyl(0.34, 0.38, 0.56, 20, M.walnut, 0, 0.28, 0));
-      g.add(cyl(0.62, 0.62, 0.07, 26, M.marbleTop, 0, 0.62, 0));
-      g.add(cyl(0.62, 0.6, 0.03, 26, M.goldSoft, 0, 0.575, 0));
-      var cols = ['#D8C7AE', '#2A3450', '#4A3324'];
-      for (var i = 0; i < 3; i++) {
-        var a = i * 2.1;
-        for (var j = 0; j < 2 + i; j++) {
-          g.add(box(0.36, 0.055, 0.3, std({ color: cols[i], roughness: 0.95 }),
-            Math.cos(a) * 0.28, 0.71 + j * 0.058, Math.sin(a) * 0.28));
-        }
-      }
-      var card = itemCard('m_t6', 0.24);
-      card.position.set(0, 0.9, 0.34);
-      card.rotation.x = -0.32;
-      g.add(card);
-      g.position.set(0, 0, -4.6);
-      sc.add(castOn(g));
-      BLOCKS.push({ x1: -0.66, x2: 0.66, z1: -5.26, z2: -3.94 });
-    })();
+    /* ---- 북쪽 아우터 아치 진열대 2개 (딥네이비·샴페인 골드) ---- */
+    [
+      { x: -7.6, ids: ['f_o10', 'f_o7'] },
+      { x: 7.6, ids: ['m_o11', 'm_o12'] }
+    ].forEach(function (a) {
+      var arch = archDisplay(2.7, 2.35);
+      arch.position.set(a.x, 0, IZ1 + 0.14);
+      sc.add(arch);
+      /* 황동 레일 + 상품 카드 2장 */
+      var rail = cyl(0.015, 0.015, 1.8, 8, M.brass, a.x, 2.04, IZ1 + 0.42);
+      rail.rotation.z = Math.PI / 2; sc.add(rail);
+      a.ids.forEach(function (id, i) {
+        var cx = a.x - 0.47 + i * 0.94;
+        var card = itemCard(id, 0.6);
+        card.position.set(cx, 1.62, IZ1 + 0.44);
+        sc.add(card);
+        sc.add(cyl(0.005, 0.005, 0.16, 6, M.brass, cx, 1.99, IZ1 + 0.44));
+        sc.add(box(0.62, 0.15, 0.02, std({ map: tex(plateCanvas(item(id).n, priceTier(item(id).p)), 1, 1) }), cx, 1.23, IZ1 + 0.45));
+      });
+      var al = new T.PointLight(0xFFE9CC, 5, 5.5, 2);
+      al.position.set(a.x, 2.4, IZ1 + 1.2);
+      sc.add(al);
+    });
+
     /* 아우터 존 마네킹 2기 (니치 앞) */
     var of1 = dressForm(M.woolCamel, { coat: true });
     of1.position.set(-1.45, 0, -5.5); sc.add(castOn(of1));
@@ -1196,14 +1466,19 @@
     wTable.position.set(-4.5, 0, -6.4);
     sc.add(wTable);
     BLOCKS.push({ x1: -5.4, x2: -3.6, z1: -6.9, z2: -5.9 });
-    /* 여성 룩북 액자 2개 (서쪽 벽) */
+    /* 여성 클래식 존 — 딥네이비·샴페인 골드 아치 진열대 2개 (서쪽 벽) */
     ['f-trend-1', 'f-cold-1'].forEach(function (id, i) {
-      var f = lookFrame(id, 1.7);
-      f.position.set(IX1 + 0.08, 2.05, -2.6 + i * 2.4);
+      var zc = -2.7 + i * 2.6;
+      var arch = archDisplay(2.5, 2.15);
+      arch.position.set(IX1 + 0.1, 0, zc);
+      arch.rotation.y = Math.PI / 2;
+      sc.add(arch);
+      var f = lookFrame(id, 1.55);
+      f.position.set(IX1 + 0.26, 1.92, zc);
       f.rotation.y = Math.PI / 2;
       sc.add(f);
-      /* 액자 조명 */
-      sc.add(box(0.1, 0.05, 0.4, M.lampWarm, IX1 + 0.2, 3.06, -2.6 + i * 2.4));
+      /* 아치 머리 위 스포트 */
+      sc.add(box(0.1, 0.05, 0.34, M.lampWarm, IX1 + 0.3, 3.74, zc));
     });
     /* 전신 거울 */
     (function () {
@@ -1211,7 +1486,7 @@
       g.add(box(0.06, 2.2, 0.9, M.gold, 0, 1.2, 0));
       var mr = plane(0.78, 2.05, M.mirror, 0.04, 1.2, 0, 0, Math.PI / 2);
       mr.userData.noShadow = 1; g.add(mr);
-      g.position.set(IX1 + 0.06, 0, 1.4);
+      g.position.set(IX1 + 0.06, 0, 1.85);
       sc.add(castOn(g));
     })();
     /* 여성 신발 선반 (서쪽 벽) */
@@ -1248,19 +1523,26 @@
     mTable.position.set(4.5, 0, -6.4);
     sc.add(mTable);
     BLOCKS.push({ x1: 3.6, x2: 5.4, z1: -6.9, z2: -5.9 });
+    /* 영·트렌디 존 — 딥네이비·샴페인 골드 아치 진열대 2개 (동쪽 벽) */
     ['m-cold-1', 'm-trend-1'].forEach(function (id, i) {
-      var f = lookFrame(id, 1.7);
-      f.position.set(IX2 - 0.08, 2.05, -2.6 + i * 2.4);
+      var zc = -2.7 + i * 2.6;
+      var arch = archDisplay(2.5, 2.15);
+      arch.position.set(IX2 - 0.1, 0, zc);
+      arch.rotation.y = -Math.PI / 2;
+      sc.add(arch);
+      var f = lookFrame(id, 1.55);
+      f.position.set(IX2 - 0.26, 1.92, zc);
       f.rotation.y = -Math.PI / 2;
       sc.add(f);
-      sc.add(box(0.1, 0.05, 0.4, M.lampWarm, IX2 - 0.2, 3.06, -2.6 + i * 2.4));
+      /* 아치 머리 위 스포트 */
+      sc.add(box(0.1, 0.05, 0.34, M.lampWarm, IX2 - 0.3, 3.74, zc));
     });
     (function () {
       var g = new T.Group();
       g.add(box(0.06, 2.2, 0.9, M.gold, 0, 1.2, 0));
       var mr = plane(0.78, 2.05, M.mirror, -0.04, 1.2, 0, 0, -Math.PI / 2);
       mr.userData.noShadow = 1; g.add(mr);
-      g.position.set(IX2 - 0.06, 0, 1.4);
+      g.position.set(IX2 - 0.06, 0, 1.85);
       sc.add(castOn(g));
     })();
     (function () {
@@ -1280,39 +1562,36 @@
     mf.position.set(9.4, 0, 1.3); sc.add(castOn(mf));
     BLOCKS.push({ x1: 9.05, x2: 9.75, z1: 0.95, z2: 1.65 });
 
-    /* ---- 액세서리 라운지 (중앙) ---- */
+    /* ---- 중앙 메인 단상 (시즌 대표 코디 — 초콜릿 브라운 하프코트) ---- */
     (function () {
       var g = new T.Group();
-      /* 월넛 베이스 + 대리석 상판 */
-      g.add(box(2.3, 0.7, 1.0, M.walnutBig, 0, 0.37, 0));
-      g.add(box(2.42, 0.07, 1.12, M.marbleTop, 0, 0.75, 0));
-      g.add(box(2.3, 0.03, 1.0, M.goldSoft, 0, 0.71, 0));
-      /* 유리 캐노피 */
-      g.add(box(2.26, 0.5, 0.96, M.glassCase, 0, 1.02, 0));
-      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (s) {
-        g.add(cyl(0.014, 0.014, 0.52, 8, M.brass, s[0] * 1.1, 1.02, s[1] * 0.45));
-      });
-      g.add(box(2.36, 0.03, 1.04, M.brass, 0, 1.3, 0));
-      /* 가방 카드 */
-      var b1 = itemCard('f_a1', 0.42);
-      b1.position.set(-0.62, 0.98, 0.06); b1.rotation.x = -0.2; g.add(b1);
-      var b2 = itemCard('m_a4', 0.42);
-      b2.position.set(-0.1, 0.98, 0.06); b2.rotation.x = -0.2; g.add(b2);
-      /* 워치 트레이 */
-      g.add(box(0.34, 0.05, 0.24, M.velvetNavy, 0.38, 0.82, 0.08));
-      var w1 = itemCard('m_a2', 0.2);
-      w1.position.set(0.33, 0.94, 0.08); w1.rotation.x = -0.3; g.add(w1);
-      var w2 = itemCard('f_a6', 0.2);
-      w2.position.set(0.54, 0.94, 0.08); w2.rotation.x = -0.3; g.add(w2);
-      /* 스카프 */
-      g.add(box(0.4, 0.1, 0.26, std({ color: 0xC0A379, roughness: 0.95 }), 0.86, 0.84, 0.02));
-      var sc2 = itemCard('f_a4', 0.22);
-      sc2.position.set(0.86, 0.96, 0.14); sc2.rotation.x = -0.35; g.add(sc2);
-      /* 명패 */
-      g.add(box(0.7, 0.16, 0.02, std({ map: tex(plateCanvas('ACC · LOUNGE', 'bags · watches'), 1, 1) }), 0, 0.56, 0.51));
-      g.position.set(0, 0, -0.3);
+      /* 버건디 원형 러그 + 샴페인 골드 링 + 2단 대리석 단상 */
+      g.add(cyl(1.62, 1.62, 0.014, 48, M.velvetBurg, 0, 0.012, 0));
+      var ring = new T.Mesh(new T.TorusGeometry(1.5, 0.032, 8, 52), M.gold);
+      ring.rotation.x = Math.PI / 2; ring.position.y = 0.03; g.add(ring);
+      g.add(cyl(1.08, 1.14, 0.15, 44, M.marbleTop, 0, 0.085, 0));
+      g.add(cyl(1.1, 1.1, 0.03, 44, M.goldSoft, 0, 0.165, 0));
+      g.add(cyl(0.88, 0.92, 0.15, 44, M.marbleTop, 0, 0.25, 0));
+      g.add(cyl(0.9, 0.9, 0.025, 44, M.gold, 0, 0.335, 0));
+      /* 시즌 대표 마네킹 + 버건디 머플러 */
+      var sig = dressForm(M.woolChoco, { coat: true });
+      sig.scale.set(1.14, 1.14, 1.14);
+      sig.position.set(0, 0.35, 0.12);
+      var scf = new T.Mesh(new T.TorusGeometry(0.13, 0.05, 8, 20), M.woolBurg);
+      scf.rotation.x = Math.PI / 2; scf.position.set(0, 1.33, 0.02);
+      sig.add(scf);
+      g.add(castOn(sig));
+      /* 뒤쪽 아치 백드롭 + 시즌 룩 사진 */
+      var arch = archDisplay(2.3, 1.85);
+      arch.position.set(0, 0, -0.72);
+      g.add(arch);
+      var lf = lookFrame('m-trend-1', 1.08, { thin: true });
+      lf.position.set(0, 1.42, -0.66);
+      g.add(lf);
+      g.add(box(0.92, 0.19, 0.02, std({ map: tex(plateCanvas('SEASON LOOK', 'winter 2026'), 1, 1) }), 0, 0.52, -0.5));
+      g.position.set(0, 0, 0.35);
       sc.add(castOn(g));
-      BLOCKS.push({ x1: -1.28, x2: 1.28, z1: -0.88, z2: 0.28 });
+      BLOCKS.push({ x1: -1.45, x2: 1.45, z1: -0.8, z2: 1.75 });
     })();
     /* 스툴 2개 */
     var st1 = stool(-1.75, 0.95, M.velvetNavy); sc.add(st1);
@@ -1411,13 +1690,18 @@
     sc.add(box(9, 9, 6, std({ color: 0xDFD8CC, roughness: 0.95 }), -16, 4.5, 13));
     sc.add(box(9, 11, 6, std({ color: 0xE7DFD3, roughness: 0.95 }), 16, 5.5, 13));
 
-    /* ---- 조명 (펜던트 · 스포트) ---- */
+    /* ---- 조명 (샹들리에 2기 · 펜던트 · 스포트) ---- */
+    [ { x: 0, z: 3.3, r: 0.56 }, { x: 0, z: 0.35, r: 0.56 } ].forEach(function (c) {
+      var ch = chandelier(c.x, IH - 1.5, c.z, c.r);
+      sc.add(ch);
+      var cl = new T.PointLight(0xFFECCB, 14, 11, 2);
+      cl.position.set(c.x, IH - 1.75, c.z);
+      sc.add(cl);
+    });
     var pend = [
-      { x: 0, z: 5.4, r: 0.42, i: 11 },
-      { x: 0, z: -2.6, r: 0.5, i: 14 },
       { x: -6.6, z: -2.6, r: 0.36, i: 7 },
       { x: 6.6, z: -2.6, r: 0.36, i: 7 },
-      { x: 0, z: 1.6, r: 0.34, i: 8 }
+      { x: 0, z: -2.9, r: 0.44, i: 12 }
     ];
     pend.forEach(function (p) {
       var pg = pendant(p.x, IH - 1.15, p.z, p.r);
@@ -1426,6 +1710,11 @@
       pl2.position.set(p.x, IH - 1.35, p.z);
       sc.add(pl2);
     });
+    /* 중앙 메인 단상 스포트라이트 */
+    var pSpot = new T.SpotLight(0xFFF1DC, 26, 14, 0.42, 0.5, 1.3);
+    pSpot.position.set(0, IH - 0.35, 0.35);
+    pSpot.target.position.set(0, 0.8, 0.47);
+    sc.add(pSpot); sc.add(pSpot.target);
     /* 트랙 스포트 (여성·남성 존) */
     [-8.3, 8.3].forEach(function (bx) {
       sc.add(box(0.1, 0.06, 4.6, M.black, bx, IH - 0.05, -2.6));
@@ -1443,6 +1732,9 @@
     });
     var entryFill = new T.PointLight(0xFFF4E2, 6, 10, 2);
     entryFill.position.set(0, 3.0, 4.0); sc.add(entryFill);
+
+    /* ---- 공식 브랜드관 부스 (남동쪽 코너) ---- */
+    buildBrandBooth(sc);
 
     return sc;
   }
@@ -1462,26 +1754,32 @@
     fail(); return;
   }
 
+  /* 외관(거리) — 페이지를 열면 부티크 앞에서 시작하고, 문을 열고 들어가면 입구 존으로 이어집니다. */
+  var STREET_PRESET = { id: 'street', scene: 'street',
+    pos: [-1.0, 1.7, 13.0], look: [0, 3.3, 0],
+    mp: [0.0, 1.7, 15.4], mlook: [0, 3.9, 0] };
+  /* 하단 원클릭 구역 점프 네비게이션 — 입구 · 01 영·트렌디 · 02 클래식 아우터 · 03 공식 브랜드관 */
   var ZONES = [
-    { id: 'street', n: '01', label: '외관 · 쇼윈도', scene: 'street',
-      pos: [-1.0, 1.7, 13.0], look: [0, 3.3, 0],
-      mp: [0.0, 1.7, 15.4], mlook: [0, 3.9, 0] },
-    { id: 'entry', n: '02', label: '입구 · 로비', scene: 'inside',
-      pos: [2.4, 1.62, 6.7], look: [-3.4, 1.45, 2.0],
-      mp: [1.7, 1.6, 6.9], mlook: [-3.0, 1.42, 2.1] },
-    { id: 'women', n: '03', label: '여성 클래식', scene: 'inside',
-      pos: [-3.3, 1.6, 4.3], look: [-9.4, 1.42, -2.6],
-      mp: [-3.4, 1.56, 4.4], mlook: [-9.4, 1.38, -2.4] },
-    { id: 'men', n: '04', label: '남성 클래식', scene: 'inside',
-      pos: [3.3, 1.6, 4.3], look: [9.4, 1.42, -2.6],
+    { id: 'entry', n: '', label: '입구', scene: 'inside',
+      pos: [0.3, 1.66, 6.4], look: [0, 1.5, 0.35],
+      mp: [0.2, 1.62, 6.7], mlook: [0, 1.42, 0.6] },
+    { id: 'young', n: '01', label: '영·트렌디', scene: 'inside',
+      pos: [3.3, 1.6, 4.2], look: [9.4, 1.42, -2.6],
       mp: [3.4, 1.56, 4.4], mlook: [9.4, 1.38, -2.4] },
-    { id: 'outer', n: '05', label: '아우터 · 니트', scene: 'inside',
-      pos: [0, 1.62, -1.3], look: [0, 1.6, -7.4],
-      mp: [0, 1.58, 0.9], mlook: [0, 1.56, -7.2] },
-    { id: 'acc', n: '06', label: '백 · 슈즈 · 워치', scene: 'inside',
-      pos: [0, 1.56, 3.3], look: [0, 1.02, -0.2],
-      mp: [0, 1.52, 3.6], mlook: [0, 1.0, -0.1] }
+    { id: 'classic', n: '02', label: '클래식 아우터', scene: 'inside',
+      pos: [-3.3, 1.6, 4.2], look: [-9.4, 1.42, -2.6],
+      mp: [-3.4, 1.56, 4.4], mlook: [-9.4, 1.38, -2.4] },
+    { id: 'brand', n: '03', label: '공식 브랜드관', scene: 'inside',
+      pos: [3.2, 1.6, 2.6], look: [6.2, 1.55, 5.85],
+      mp: [1.7, 1.56, 0.3], mlook: [6.2, 1.5, 5.85] }
   ];
+  var ZONE_ALIAS = { women: 'classic', men: 'young', outer: 'classic', acc: 'entry' };
+  function zoneById(id) {
+    id = ZONE_ALIAS[id] || id;
+    if (id === 'street') return STREET_PRESET;
+    for (var zi = 0; zi < ZONES.length; zi++) if (ZONES[zi].id === id) return ZONES[zi];
+    return null;
+  }
 
   var AFFIL = '이 링크는 네이버 쇼핑 커넥트·쿠팡 파트너스 활동의 일환으로, 구매가 이루어지면 일정액의 수수료를 제공받습니다.';
 
@@ -1512,7 +1810,7 @@
   var HOTSPOTS = [
     /* ---------- 외관 ---------- */
     { scene: 'street', p: [-0.6, 3.62, 0.4], k: 'YOUNG & CLASSIC', t: '영앤클래식 부티크',
-      b: '중년의 격을 아는 옷, 영앤클래식의 3D 쇼룸입니다. 쇼윈도 앞에서 문을 열고 들어가 여성·남성 클래식 존과 아우터 쇼케이스, 액세서리 라운지까지 걸어서 둘러보세요.',
+      b: '중년의 격을 아는 옷, 영앤클래식의 럭셔리 3D 쇼룸입니다. 아이보리 대리석 바닥과 버건디 런웨이, 딥네이비·샴페인 골드 아치 진열대 사이로 걸어 들어가 입구 · 01 영·트렌디 · 02 클래식 아우터 · 03 공식 브랜드관을 둘러보세요. 진열된 코디를 클릭하면 360° 뷰어로 돌려볼 수 있습니다.',
       tag: '코디·상품·가격은 영앤클래식 코디북의 실제 데이터입니다.', home: true },
     { scene: 'street', p: [-2.8, 1.8, 0.3], k: 'WINDOW · WOMEN', t: '겨울 쇼윈도 — 여성',
       b: '', look: 'f-trend-1' },
@@ -1524,7 +1822,7 @@
 
     /* ---------- 입구 ---------- */
     { scene: 'inside', p: [-5.4, 1.35, 5.0], k: 'WELCOME', t: '웰컴 카운터',
-      b: '영앤클래식 3D 쇼룸에 오신 것을 환영합니다. 코디는 앱에서 날씨·기분·상황 네 가지만 고르면 세 가지로 골라 드리고, 마음에 드는 옷은 여기서 바로 네이버·쿠팡으로 이어집니다.',
+      b: '영앤클래식 3D 쇼룸에 오신 것을 환영합니다. 아래 원클릭 구역 점프 버튼으로 입구 · 01 영·트렌디 · 02 클래식 아우터 · 03 공식 브랜드관을 바로 오갈 수 있습니다. 진열된 코디·상품을 클릭하면 360° 뷰어에서 돌려보고 네이버·쿠팡 제휴 링크로 바로 이동할 수 있어요.',
       home: true, tag: '영앤클래식 · 중년들의 데일리 스타일 가이드' },
     { scene: 'inside', p: [-2.8, 1.7, 4.4], k: 'SEASON LOOKBOOK', t: '시즌 룩북', b: '', look: 'f-cold-1',
       lead: '이번 겨울 여성 룩북입니다.' },
@@ -1538,10 +1836,10 @@
       note: '아이보리 실크 블라우스. 재킷 안에 받치면 목선이 정돈돼 보이고, 단독으로 입어도 격식이 살아 있습니다. 아래는 크림 슬랙스로 밝게 두세요.' },
     { scene: 'inside', p: [-6.6, 1.55, 2.15], k: 'WOMEN · KNIT', t: '여성 니트 랙', b: '', item: 'f_t6',
       note: '블랙 터틀넥 니트. 코트·재킷 안쪽 기본으로 가장 많이 쓰이는 한 장입니다. 목을 조이지 않는 것을 고르고, 하의는 네이비나 그레이로 결을 나눠 보세요.' },
-    { scene: 'inside', p: [-10.32, 2.05, -2.6], k: 'LOOKBOOK', t: '여성 룩북 액자', b: '', look: 'f-trend-1',
-      lead: '벽면 룩북 01.' },
-    { scene: 'inside', p: [-10.32, 2.05, -0.2], k: 'LOOKBOOK', t: '여성 룩북 액자', b: '', look: 'f-cold-1',
-      lead: '벽면 룩북 02.' },
+    { scene: 'inside', p: [-10.24, 1.92, -2.7], k: 'CLASSIC · ARCH 01', t: '여성 룩북 액자', b: '', look: 'f-trend-1', hsLabel: '클래식 아치 01 · 360°',
+      lead: '서쪽 아치 진열대의 룩북 01.' },
+    { scene: 'inside', p: [-10.24, 1.92, -0.1], k: 'CLASSIC · ARCH 02', t: '여성 룩북 액자', b: '', look: 'f-cold-1', hsLabel: '클래식 아치 02 · 360°',
+      lead: '서쪽 아치 진열대의 룩북 02.' },
     { scene: 'inside', p: [-4.5, 1.0, -6.35], k: 'WOMEN · SKIRT', t: '여성 스커트 · 슬랙스 테이블', b: '', item: 'f_b3',
       note: '블랙 미디 스커트. 무릎 아래로 떨어지는 길이가 가장 안정적입니다. 니트를 안에 넣고 벨트로 허리선만 잡아 주세요.' },
     { scene: 'inside', p: [-10.0, 0.95, -6.0], k: 'WOMEN · SHOES', t: '여성 슈즈 선반', b: '', item: 'f_s1',
@@ -1556,10 +1854,10 @@
       note: '차콜 케이블 니트. 코트 안에 받치면 겨울 출근이 가장 단정해집니다. 같은 차콜 코트와 붙이면 어두워 보이니 슬랙스는 네이비로 달리하세요.' },
     { scene: 'inside', p: [6.6, 1.55, 2.15], k: 'MEN · BLAZER', t: '남성 블레이저 · 코트 랙', b: '', item: 'm_o5',
       note: '네이비 블레이저. 경조사와 출근을 함께 해결하는 기본입니다. 단추는 위에서 두 번째까지만 채우면 편하면서도 단정해 보여요.' },
-    { scene: 'inside', p: [10.32, 2.05, -2.6], k: 'LOOKBOOK', t: '남성 룩북 액자', b: '', look: 'm-cold-1',
-      lead: '벽면 룩북 01.' },
-    { scene: 'inside', p: [10.32, 2.05, -0.2], k: 'LOOKBOOK', t: '남성 룩북 액자', b: '', look: 'm-trend-1',
-      lead: '벽면 룩북 02.' },
+    { scene: 'inside', p: [10.24, 1.92, -2.7], k: 'YOUNG · ARCH 01', t: '남성 룩북 액자', b: '', look: 'm-cold-1', hsLabel: '영·트렌디 아치 01 · 360°',
+      lead: '동쪽 아치 진열대의 룩북 01.' },
+    { scene: 'inside', p: [10.24, 1.92, -0.1], k: 'YOUNG · ARCH 02', t: '남성 룩북 액자', b: '', look: 'm-trend-1', hsLabel: '영·트렌디 아치 02 · 360°',
+      lead: '동쪽 아치 진열대의 룩북 02.' },
     { scene: 'inside', p: [4.5, 1.0, -6.35], k: 'MEN · SLACKS', t: '남성 슬랙스 테이블', b: '', item: 'm_b1',
       note: '네이비 울 슬랙스. 재킷과 코트 어디에나 맞는 하의입니다. 밑단은 신발 위에 살짝 걸치게, 허리선을 올려 입으면 키가 커 보입니다.' },
     { scene: 'inside', p: [10.0, 0.95, -6.0], k: 'MEN · SHOES', t: '남성 구두 선반', b: '', item: 'm_s3',
@@ -1574,28 +1872,36 @@
       note: '블랙 경량 패딩. 무겁지 않아 차 안에서도 부담이 없습니다. 니트 위에 입고 데님으로 내려오면 겨울 외출이 편해집니다.' },
     { scene: 'inside', p: [2.35, 1.85, -7.5], k: 'SHOWCASE 03', t: '백라이트 니치', b: '', item: 'f_o12',
       note: '카멜 하프 무스탕. 한 벌로 분위기가 바뀌는 아우터입니다. 안에는 검정 터틀넥처럼 단순한 옷을 받쳐야 퍼 질감이 살아납니다.' },
-    { scene: 'inside', p: [0, 1.15, -4.6], k: 'KNIT TABLE', t: '니트 진열 테이블', b: '', look: 'm-trend-1',
-      lead: '이번 주 진열 코디.' },
+    /* ---------- 중앙 메인 단상 (시즌 대표 코디) ---------- */
+    { scene: 'inside', p: [0, 1.78, 1.12], k: 'SEASON LOOK', t: '시즌 대표 코디', b: '', look: 'm-trend-1', hsLabel: '시즌 대표 코디 · 360°',
+      lead: '이번 겨울 중앙 메인 단상의 대표 코디입니다.' },
 
-    /* ---------- 액세서리 라운지 ---------- */
-    { scene: 'inside', p: [-0.9, 1.52, -0.3], k: 'ACC · BAG', t: '가방 진열', b: '', item: 'f_a1',
-      note: '베이지 레더 토트백. 크림·카멜 코트와 자연스럽게 이어집니다. 어깨에 걸 수 있는 스트랩이 있는 것을 고르면 출퇴근이 편해요.' },
-    { scene: 'inside', p: [-0.25, 1.28, -0.3], k: 'ACC · BAG', t: '가방 진열', b: '', item: 'm_a4',
-      note: '브라운 레더 브리프백. 세미정장에 맞는 크기입니다. 서류와 노트북이 들어가는지 확인하고, 코트 색과 너무 가깝지 않게 고르세요.' },
-    { scene: 'inside', p: [0.42, 1.5, -0.3], k: 'ACC · WATCH', t: '워치 트레이', b: '', item: 'm_a2',
-      note: '실버 클래식 워치. 블레이저 소매 아래에서 은은하게 보이는 정도가 좋습니다. 손목이 가는 편이면 케이스 38~40mm가 자연스러워요.' },
-    { scene: 'inside', p: [0.92, 1.28, -0.3], k: 'ACC · SCARF', t: '머플러 · 스카프', b: '', item: 'f_a4',
-      note: '카멜 캐시미어 머플러. 카멜 코트와는 한 톤 밝게, 차콜 코트와는 색 대비를 살려 목에 두르세요.' },
+    /* ---------- 북쪽 아우터 아치 진열대 ---------- */
+    { scene: 'inside', p: [-8.07, 1.62, -7.15], k: 'CLASSIC · ARCH', t: '', b: '', item: 'f_o10',
+      note: '초콜릿 브라운 벨티드 하프 코트. 허리선을 잡아 주는 벨트로 단정하면서도 분위기가 살아납니다.' },
+    { scene: 'inside', p: [-7.13, 1.62, -7.15], k: 'CLASSIC · ARCH', t: '', b: '', item: 'f_o7',
+      note: '아이보리 경량 패딩. 가볍고 밝아 겨울 데일리로 편하게 입기 좋습니다.' },
+    { scene: 'inside', p: [7.13, 1.62, -7.15], k: 'CLASSIC · ARCH', t: '', b: '', item: 'm_o11',
+      note: '초콜릿 브라운 하프 코트. 올겨울 남성 코트의 답입니다.' },
+    { scene: 'inside', p: [8.07, 1.62, -7.15], k: 'CLASSIC · ARCH', t: '', b: '', item: 'm_o12',
+      note: '블랙 숏 퍼퍼 재킷. 가볍고 따뜻해 겨울 외출에 어울립니다.' },
+
+    /* ---------- 슈즈 페데스탈 ---------- */
     { scene: 'inside', p: [-2.95, 1.05, 0.55], k: 'ACC · SHOES', t: '신발 진열', b: '', item: 'f_s5',
       note: '블랙 앵클 부츠. 겨울 여성 코디의 마무리입니다. 굽이 5cm 안쪽이면 하루 종일 신어도 편합니다.' },
     { scene: 'inside', p: [2.95, 1.05, 0.55], k: 'ACC · SHOES', t: '신발 진열', b: '', item: 'm_s1',
-      note: '브라운 페니 로퍼. 셔츠와 슬랙스 사이를 자연스럽게 잇습니다. 벨트 색을 로퍼와 맞추면 색이 흩어지지 않아요.' }
+      note: '브라운 페니 로퍼. 셔츠와 슬랙스 사이를 자연스럽게 잇습니다. 벨트 색을 로퍼와 맞추면 색이 흩어지지 않아요.' },
+
+    /* ---------- 공식 브랜드관 부스 ---------- */
+    { scene: 'inside', p: [6.2, 2.05, 5.5], k: 'NAVER BRAND CONNECT', t: '공식 브랜드관 · 11개 상품',
+      b: '', mode: 'brand', keep: true, tag: BRAND_NOTE }
   ];
 
   HOTSPOTS.forEach(function (h) {
-    if (h.look && !h.b) {
+    if (h.look) {
       var d = lookDef(h.look, h.k, h.lead);
-      h.t = d.t; h.b = d.b; h.nv = d.nv; h.cp = d.cp; h.comp = d.comp; h.tag = h.tag || d.tag; h.price = '';
+      h.t = d.t; h.b = (h.b ? h.b + ' ' : '') + d.b; h.nv = d.nv; h.cp = d.cp; h.comp = d.comp; h.tag = h.tag || d.tag; h.price = '';
+      h.viewer = true;
     } else if (h.item) {
       var it = item(h.item);
       h.t = it.n;
@@ -1603,6 +1909,7 @@
       h.nv = it.nv; h.cp = it.cp;
       h.tag = h.tag || AFFIL;
       h.comp = '';
+      h.viewer = true;
       if (h.note) h.b = h.note;
     }
   });
@@ -1646,8 +1953,7 @@
   doc.getElementById('stage').appendChild(fade);
 
   function goZone(id) {
-    var z = null;
-    for (var i = 0; i < ZONES.length; i++) if (ZONES[i].id === id) z = ZONES[i];
+    var z = zoneById(id);
     if (!z) return;
     curZone = id;
     syncZoneBar();
@@ -1665,13 +1971,11 @@
   }
   window.__go = goZone;
   window.__snap = function (id) {
-    for (var i = 0; i < ZONES.length; i++) {
-      if (ZONES[i].id === id) {
-        curZone = id; cur = ZONES[i].scene;
-        applyPreset(ZONES[i], true);
-        syncZoneBar(); closeInfo();
-      }
-    }
+    var z = zoneById(id);
+    if (!z) return;
+    curZone = id; cur = z.scene;
+    applyPreset(z, true);
+    syncZoneBar(); closeInfo();
   };
   window.__cam = function () {
     var v = new T.Vector3(); camera.getWorldDirection(v);
@@ -1729,10 +2033,15 @@
 
   window.addEventListener('keydown', function (e) {
     var k = (e.key || '').toLowerCase();
-    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].indexOf(k) >= 0) {
+    var modalOn = (bpEl && !bpEl.hidden) || (vmEl && !vmEl.hidden);
+    if (!modalOn && ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].indexOf(k) >= 0) {
       keys[k] = true; e.preventDefault();
     }
-    if (k === 'escape') closeInfo();
+    if (k === 'escape') {
+      if (vmEl && !vmEl.hidden) closeViewer();
+      else if (bpEl && !bpEl.hidden) closeBrandPanel();
+      else closeInfo();
+    }
   });
   window.addEventListener('keyup', function (e) { keys[(e.key || '').toLowerCase()] = false; });
 
@@ -1770,12 +2079,14 @@
   var hsEls = [];
   HOTSPOTS.forEach(function (def) {
     var el = doc.createElement('button');
-    el.className = 'hs' + (def.go ? ' hs-go' : '');
+    el.className = 'hs' + (def.go ? ' hs-go' : '') + (def.mode === 'brand' ? ' hs-hall' : '');
     el.innerHTML = '<i></i><span></span>';
-    el.querySelector('span').textContent = def.go ? def.goLabel : (def.t || '');
+    el.querySelector('span').textContent = def.go ? def.goLabel : (def.hsLabel || def.t || '');
     el.addEventListener('click', function (ev) {
       ev.preventDefault();
       if (def.go) { goZone(def.go); return; }
+      if (def.mode === 'brand') { openBrandPanel(def.brandId); return; }
+      if (def.look || def.item) { openViewer(def); return; }
       openInfo(def);
     });
     hsLayer.appendChild(el);
@@ -1838,11 +2149,415 @@
     openInfo({
       k: 'YOUNG & CLASSIC · 안내',
       t: '구매 링크 안내',
-      b: '쇼룸에 진열된 상품과 코디는 영앤클래식 코디북에 실제로 연결된 상품입니다. 카드의 「네이버에서 보기」·「쿠팡에서 보기」를 누르면 그 상품의 제휴 링크로 이동합니다. 표시 가격은 앱과 같은 만 원 단위 예상 가격대이고, 실제 가격·재고는 구매처에서 확인하실 수 있습니다.',
+      b: '쇼룸에 진열된 상품과 코디는 영앤클래식 코디북에 실제로 연결된 상품입니다. 진열된 코디·상품을 클릭하면 360° 뷰어가 열리고, 그 안의 「네이버에서 보기」·「쿠팡에서 보기」를 누르면 그 상품의 제휴 링크로 이동합니다. 표시 가격은 앱과 같은 만 원 단위 예상 가격대이고, 실제 가격·재고는 구매처에서 확인하실 수 있습니다. 상단의 「공식 브랜드관」 버튼에서는 네이버 브랜드 커넥트 공식 스토어 4곳의 상품 11개(실제 할인가·제휴 링크)를 보실 수 있습니다.',
       tag: AFFIL,
       home: true
     });
   });
+
+  /* =====================================================================
+     공식 브랜드관 패널 — 4개 공식 스토어 · 11개 상품 · naver.me 제휴 링크
+     · 상단 바 「공식 브랜드관」 버튼 · 3D 부스 핫스팟 · 구역 바 03에서 엽니다.
+     · 브라우저 뒤로가기(popstate)·ESC·쇼룸으로·✕ 모두 패널을 닫습니다.
+     ===================================================================== */
+  var bpEl = doc.getElementById('bpanel');
+  var bpBody = doc.getElementById('bpanelBody');
+  var hallBtn = doc.getElementById('hallBtn');
+  var bpLastFocus = null;
+
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function won(p) { return Number(p).toLocaleString('ko-KR') + '원'; }
+
+  function brandProdHTML(b, p) {
+    var off = p.off || (p.was > p.price ? Math.round((1 - p.price / p.was) * 100) : 0);
+    return '<div class="bp-prod">' +
+      '<div class="bp-pic"><img src="' + escHtml(p.img) + '?type=f500_500" alt="' + escHtml(p.name) + '" width="300" height="300" loading="lazy" decoding="async"></div>' +
+      '<div class="bp-body">' +
+        '<p class="bp-name">' + escHtml(p.name) + '</p>' +
+        '<p class="bp-price">' +
+          (off ? '<span class="bp-off">' + off + '%</span>' : '') +
+          '<b>' + won(p.price) + '</b>' +
+          (p.was > p.price ? '<del>' + won(p.was) + '</del>' : '') +
+        '</p>' +
+        '<p class="bp-meta"><span aria-hidden="true">★</span> ' + escHtml(p.rating) + ' · 리뷰 ' + escHtml(p.reviews) + ' · 수수료 ' + escHtml(p.rate) + '</p>' +
+        '<div class="bp-btns">' +
+          '<a class="bp-go" href="' + escHtml(p.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escHtml(p.name) + ' 네이버 공식몰에서 보기">네이버 공식몰에서 보기 <span aria-hidden="true">↗</span></a>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function brandCardHTML(b) {
+    return '<article class="bp-brand" id="bp-brand-' + escHtml(b.id) + '" aria-labelledby="bph-' + escHtml(b.id) + '">' +
+      '<div class="bp-bhead">' +
+        '<div>' +
+          '<p class="bp-bk">공식 브랜드 스토어</p>' +
+          '<h2 id="bph-' + escHtml(b.id) + '">' + escHtml(b.name) + '</h2>' +
+          '<p class="bp-bstyle">' + escHtml(b.style) + '</p>' +
+        '</div>' +
+        '<span class="bp-rate">수수료 ' + escHtml(b.rateLabel) + '</span>' +
+      '</div>' +
+      '<p class="bp-point">' + escHtml(b.point) + '</p>' +
+      '<div class="bp-prods">' + b.products.map(function (p) { return brandProdHTML(b, p); }).join('') + '</div>' +
+    '</article>';
+  }
+
+  function renderBrandPanel() {
+    if (!bpBody || bpBody.getAttribute('data-done') === '1') return;
+    var total = 0;
+    HALL.forEach(function (b) { total += b.products.length; });
+    bpBody.innerHTML =
+      '<section class="bp-intro">' +
+        '<p class="bp-eyebrow">NAVER BRAND CONNECT</p>' +
+        '<h1>공식 브랜드관</h1>' +
+        '<p class="bp-lede">50대 데일리·모임용 가성비 공식 브랜드관 — 네이버 브랜드 커넥트에서 쇼핑 커넥트가 진행 중인 공식 브랜드 스토어 ' + HALL.length + '곳의 대표 상품 ' + total + '개를 모았어요.</p>' +
+        '<div class="bp-actions">' +
+          '<button type="button" class="p" id="bpBooth">3D 부스로 이동</button>' +
+          '<a class="s" href="../">코디북 홈</a>' +
+        '</div>' +
+      '</section>' +
+      '<p class="bp-note">' + escHtml(BRAND_NOTE) + '</p>' +
+      HALL.map(brandCardHTML).join('') +
+      '<p class="bp-foot">표시된 가격은 2026.12.19 기준 네이버 할인가이며, 실제 판매가·재고·배송비는 이동한 네이버 페이지에서 확인해 주세요. 수수료율은 판매자 설정에 따라 바뀔 수 있어요. 코디북 상단의 「브랜드관」 탭에서도 같은 상품을 보실 수 있습니다.</p>';
+    bpBody.setAttribute('data-done', '1');
+    var bb = doc.getElementById('bpBooth');
+    if (bb) bb.addEventListener('click', function () {
+      closeBrandPanel();
+      setTimeout(function () { goZone('brand'); }, 50);
+    });
+  }
+
+  function openBrandPanel(brandId) {
+    if (!bpEl) return;
+    renderBrandPanel();
+    closeInfo();
+    bpLastFocus = doc.activeElement;
+    bpEl.hidden = false;
+    bpEl.scrollTop = 0;
+    if (brandId) {
+      var target = doc.getElementById('bp-brand-' + brandId);
+      if (target) setTimeout(function () {
+        try { target.scrollIntoView({ block: 'start' }); } catch (e) { bpEl.scrollTop = target.offsetTop - 64; }
+      }, 30);
+    }
+    try {
+      var st = history.state;
+      if (!(st && st.ycShowroom === 1 && st.panel === 'brand')) {
+        history.pushState({ ycShowroom: 1, panel: 'brand' }, '');
+      }
+    } catch (e) { }
+    markDirty();
+  }
+
+  function doCloseBrand() {
+    if (!bpEl || bpEl.hidden) return;
+    bpEl.hidden = true;
+    if (bpLastFocus && bpLastFocus.focus) { try { bpLastFocus.focus(); } catch (e) { } }
+    markDirty();
+  }
+
+  function closeBrandPanel() {
+    if (!bpEl || bpEl.hidden) return;
+    doCloseBrand();
+    try {
+      var st = history.state;
+      if (st && st.ycShowroom === 1 && st.panel === 'brand') history.back();
+    } catch (e) { }
+  }
+
+  try { history.replaceState({ ycShowroom: 1, panel: null }, ''); } catch (e) { }
+  window.addEventListener('popstate', function (ev) {
+    var st = ev.state;
+    if (st && st.ycShowroom === 1 && st.panel === 'brand') {
+      doCloseViewer();
+      if (bpEl && bpEl.hidden) openBrandPanel();
+    } else if (st && st.ycShowroom === 1 && st.panel === 'viewer') {
+      doCloseBrand();
+      if (vmEl && vmEl.hidden && lastViewerDef) openViewer(lastViewerDef, true);
+    } else {
+      doCloseBrand();
+      doCloseViewer();
+    }
+  });
+  if (hallBtn) hallBtn.addEventListener('click', function () { openBrandPanel(); });
+  var bpBackBtn = doc.getElementById('bpanelBack');
+  var bpXBtn = doc.getElementById('bpanelX');
+  if (bpBackBtn) bpBackBtn.addEventListener('click', closeBrandPanel);
+  if (bpXBtn) bpXBtn.addEventListener('click', closeBrandPanel);
+
+  /* =====================================================================
+     360° 뷰어 모달 — 진열된 코디·상품을 클릭하면 열리는 인터랙티브 3D 뷰어
+     · Three.js 기본 도형으로 만든 마네킹(외부 CDN·GLB 로딩 없음) → 로딩 실패 없음.
+     · WebGL을 못 열면 실제 착장 사진으로 자동 폴백합니다.
+     · 네이버(naver.me)·쿠팡 실제 제휴 링크와 대가성 안내 문구를 함께 보여줍니다.
+     ===================================================================== */
+  var vmEl = doc.getElementById('vmodal');
+  var vcCanvas = doc.getElementById('vc');
+  var vFallback = doc.getElementById('vFallback');
+  var vFallbackImg = doc.getElementById('vFallbackImg');
+  var vHint = doc.getElementById('vHint');
+  var vLinks = doc.getElementById('vLinks');
+  var vK = doc.getElementById('vK'), vN = doc.getElementById('vN'), vP = doc.getElementById('vP');
+  var vB = doc.getElementById('vB'), vC = doc.getElementById('vC'), vTag = doc.getElementById('vTag');
+  var vAutoBtn = doc.getElementById('vAuto'), vLeftBtn = doc.getElementById('vLeft'), vRightBtn = doc.getElementById('vRight');
+  var lastViewerDef = null;
+  var vRenderer = null, vScene = null, vCam = null, vSpin = null, vRaf = 0, vAuto = true;
+  var vReady = false, vFailed = false, vTarget = 0, vDrag = null, vLastT = 0;
+
+  var VM_COL = {
+    '카멜': 0xB98A56, '초콜릿 브라운': 0x4A3022, '브라운': 0x5A3A26, '네이비': 0x1E2A4A,
+    '차콜': 0x34363C, '블랙': 0x1E1F24, '아이보리': 0xEFE6D6, '크림': 0xEDE3D0,
+    '베이지': 0xC8B393, '오트밀': 0xC9BBA2, '그레이': 0x8A8D93, '라이트그레이': 0xB9BBC0,
+    '버건디': 0x6E2233, '로즈': 0xB76E79, '샴페인': 0xE3CFA6, '올리브': 0x5E6440,
+    '인디고': 0x2C3E66, '다크인디고': 0x222C44, '스카이블루': 0x9CB7D4, '화이트': 0xF7F4EC,
+    '실버': 0xC5C9CE, '누드': 0xD6B9A4, '로즈골드': 0xC99A82, '진주': 0xEDE7DD, '라벤더': 0xB7A7C9
+  };
+
+  function viewerColors(def) {
+    var out = { coat: 0x4A3022, top: 0xE9DFCC, bottom: 0x34363C, shoes: 0x1E1F24, acc: 0x7A2438 };
+    if (def.look) {
+      var l = look(def.look);
+      var ids = l.items || [];
+      var c0 = item(ids[0]), c1 = item(ids[1]), c2 = item(ids[2]), c3 = item(ids[3]), c4 = item(ids[4]);
+      if (VM_COL[c0.col] != null) out.coat = VM_COL[c0.col];
+      if (VM_COL[c1.col] != null) out.top = VM_COL[c1.col];
+      if (VM_COL[c2.col] != null) out.bottom = VM_COL[c2.col];
+      if (VM_COL[c3.col] != null) out.shoes = VM_COL[c3.col];
+      if (VM_COL[c4.col] != null) out.acc = VM_COL[c4.col];
+    } else if (def.item) {
+      var it = item(def.item);
+      var hex = VM_COL[it.col] != null ? VM_COL[it.col] : out.coat;
+      if (it.c === 'outer') out.coat = hex;
+      else if (it.c === 'top') { out.top = hex; out.coat = 0x2A3450; }
+      else if (it.c === 'bottom') { out.bottom = hex; }
+      else if (it.c === 'shoes') out.shoes = hex;
+      else out.acc = hex;
+    }
+    return out;
+  }
+
+  function makeViewerMannequin(c) {
+    var g = new T.Group();
+    var mCoat = std({ color: c.coat, roughness: 0.9 });
+    var mTop = std({ color: c.top, roughness: 0.9 });
+    var mBottom = std({ color: c.bottom, roughness: 0.92 });
+    var mShoes = std({ color: c.shoes, roughness: 0.45, metalness: 0.15 });
+    var mSkin = std({ color: 0xF2ECE2, roughness: 0.7 });
+    /* 다리 · 바지 · 구두 */
+    [-0.11, 0.11].forEach(function (x) {
+      g.add(cyl(0.085, 0.07, 0.78, 14, mBottom, x, 0.55, 0));
+      g.add(box(0.13, 0.085, 0.28, mShoes, x, 0.145, 0.05));
+    });
+    /* 안쪽 상의 · 코트 원피스형 아우터 */
+    var torso = mesh(new T.CylinderGeometry(0.19, 0.26, 0.62, 24), mTop, 0, 1.2, 0);
+    torso.scale.z = 0.62; g.add(torso);
+    var coat = mesh(new T.CylinderGeometry(0.25, 0.34, 0.92, 26), mCoat, 0, 1.12, 0);
+    coat.scale.z = 0.7; g.add(coat);
+    var sh = mesh(new T.CylinderGeometry(0.27, 0.22, 0.16, 20), mCoat, 0, 1.58, 0);
+    sh.scale.z = 0.62; g.add(sh);
+    var colL = box(0.2, 0.1, 0.12, mCoat, -0.07, 1.67, 0.12); colL.rotation.z = 0.3; g.add(colL);
+    var colR = box(0.2, 0.1, 0.12, mCoat, 0.07, 1.67, 0.12); colR.rotation.z = -0.3; g.add(colR);
+    /* 소매 */
+    [-1, 1].forEach(function (s) {
+      var sleeve = mesh(new T.CylinderGeometry(0.078, 0.064, 0.74, 12), mCoat, s * 0.29, 1.2, 0.02);
+      sleeve.rotation.z = s * 0.14; g.add(sleeve);
+    });
+    /* 목 · 머리 */
+    g.add(cyl(0.055, 0.06, 0.12, 12, mSkin, 0, 1.73, 0));
+    var head = mesh(new T.SphereGeometry(0.13, 18, 14), mSkin, 0, 1.92, 0);
+    head.scale.set(0.92, 1.1, 0.95); g.add(head);
+    /* 머플러(액세서리 색) */
+    var scarf = new T.Mesh(new T.TorusGeometry(0.135, 0.056, 10, 22), std({ color: c.acc, roughness: 0.95 }));
+    scarf.rotation.x = Math.PI / 2; scarf.position.set(0, 1.66, 0.02); g.add(scarf);
+    /* 단추 */
+    for (var b = 0; b < 3; b++) g.add(mesh(new T.SphereGeometry(0.017, 8, 6), M.brass, 0.02, 1.45 - b * 0.22, 0.238));
+    return g;
+  }
+
+  function initViewer() {
+    if (vReady) return true;
+    if (vFailed) return false;
+    try {
+      if (!T || !vcCanvas) throw new Error('no three');
+      vRenderer = new T.WebGLRenderer({ canvas: vcCanvas, antialias: true, alpha: true });
+      vRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      if ('outputColorSpace' in vRenderer) vRenderer.outputColorSpace = T.SRGBColorSpace;
+      vRenderer.toneMapping = T.ACESFilmicToneMapping;
+      vRenderer.toneMappingExposure = 1.05;
+      vScene = new T.Scene();
+      if (envRT) vScene.environment = envRT;
+      vCam = new T.PerspectiveCamera(34, 1, 0.1, 30);
+      vCam.position.set(0, 1.45, 4.65);
+      vCam.lookAt(0, 1.14, 0);
+      vScene.add(new T.HemisphereLight(0xFFF8EC, 0xD8CBB8, 1.05));
+      var key = new T.DirectionalLight(0xFFF1DC, 1.5); key.position.set(3, 5, 4); vScene.add(key);
+      var rimL = new T.DirectionalLight(0xE4D8FF, 0.7); rimL.position.set(-4, 3, -3); vScene.add(rimL);
+      var fill = new T.PointLight(0xFFE7C6, 6, 12, 2); fill.position.set(0, 3.2, 2.4); vScene.add(fill);
+      vReady = true;
+    } catch (e) { vFailed = true; vReady = false; }
+    return vReady;
+  }
+
+  function resizeViewer() {
+    if (!vRenderer || !vcCanvas) return;
+    var stage = vcCanvas.parentNode;
+    var w = stage ? stage.clientWidth : 360, h = stage ? stage.clientHeight : 360;
+    if (!w || !h) return;
+    vRenderer.setSize(w, h, false);
+    if (vCam) { vCam.aspect = w / h; vCam.updateProjectionMatrix(); }
+  }
+
+  function stopViewerLoop() {
+    if (vRaf) { cancelAnimationFrame(vRaf); vRaf = 0; }
+    vLastT = 0;
+  }
+
+  function startViewerLoop() {
+    stopViewerLoop();
+    function step(now) {
+      if (!vmEl || vmEl.hidden) { vRaf = 0; return; }
+      var dt = vLastT ? Math.min(0.05, (now - vLastT) / 1000) : 0.016;
+      vLastT = now;
+      if (vSpin) {
+        if (vAuto && !(vDrag && vDrag.on)) vTarget += dt * 0.55;
+        if (vDrag && vDrag.on) vSpin.rotation.y = vTarget;
+        else vSpin.rotation.y += (vTarget - vSpin.rotation.y) * Math.min(1, dt * 9);
+      }
+      if (vRenderer && vScene && vCam) vRenderer.render(vScene, vCam);
+      vRaf = requestAnimationFrame(step);
+    }
+    vRaf = requestAnimationFrame(step);
+  }
+
+  function buildViewerScene(def) {
+    if (vSpin && vScene) { try { vScene.remove(vSpin); } catch (e) { } }
+    vSpin = new T.Group();
+    var c = viewerColors(def);
+    var photo = def.look ? look(def.look).img : (def.item ? item(def.item).img : '');
+    /* 원형 회전 단상 — 상판에 실제 착장/상품 사진 */
+    vSpin.add(cyl(0.86, 0.9, 0.14, 40, M.marbleTop, 0, 0.07, 0));
+    var rim = new T.Mesh(new T.TorusGeometry(0.88, 0.028, 8, 40), M.gold);
+    rim.rotation.x = Math.PI / 2; rim.position.y = 0.145; vSpin.add(rim);
+    if (photo) {
+      var top = mesh(new T.CircleGeometry(0.82, 40), imgMat(photo), 0, 0.143, 0);
+      top.rotation.x = -Math.PI / 2; vSpin.add(top);
+    }
+    var man = makeViewerMannequin(c);
+    man.position.y = 0.145;
+    vSpin.add(man);
+    vScene.add(vSpin);
+    vTarget = 0.45; vSpin.rotation.y = vTarget;
+    resizeViewer();
+  }
+
+  function showViewerFallback(def) {
+    stopViewerLoop();
+    if (vcCanvas) vcCanvas.hidden = true;
+    if (vFallback) vFallback.hidden = false;
+    var ph = def.look ? look(def.look).img : (def.item ? item(def.item).img : '');
+    if (vFallbackImg) { vFallbackImg.src = ph ? '../' + ph : ''; vFallbackImg.alt = def.t || ''; }
+  }
+
+  function openViewer(def, fromHistory) {
+    if (!def || !vmEl) return;
+    lastViewerDef = def;
+    closeInfo();
+    if (vK) vK.textContent = def.k || 'YOUNG & CLASSIC';
+    if (vN) vN.textContent = def.t || '';
+    if (vP) {
+      vP.innerHTML = def.price ? (def.price + '<em>예상 가격대 · 실제 가격은 구매처 기준</em>') : '';
+      vP.style.display = def.price ? '' : 'none';
+    }
+    if (vB) vB.textContent = def.b || '';
+    if (vC) { vC.innerHTML = def.comp || ''; vC.style.display = def.comp ? '' : 'none'; }
+    if (vLinks) {
+      vLinks.innerHTML = '';
+      if (def.nv) {
+        var a = doc.createElement('a');
+        a.className = 'p'; a.href = def.nv; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.textContent = '네이버에서 보기 ↗';
+        vLinks.appendChild(a);
+      }
+      if (def.cp) {
+        var b = doc.createElement('a');
+        b.className = 'c'; b.href = def.cp; b.target = '_blank'; b.rel = 'noopener noreferrer';
+        b.textContent = '쿠팡에서 보기 ↗';
+        vLinks.appendChild(b);
+      }
+    }
+    if (vTag) vTag.textContent = def.tag || AFFIL;
+    vmEl.hidden = false;
+    vmEl.scrollTop = 0;
+    if (vHint) vHint.classList.remove('off');
+    if (vAutoBtn) vAutoBtn.setAttribute('aria-pressed', vAuto ? 'true' : 'false');
+    var ok = initViewer();
+    if (ok) {
+      try {
+        buildViewerScene(def);
+        vcCanvas.hidden = false;
+        if (vFallback) vFallback.hidden = true;
+        startViewerLoop();
+      } catch (e) { ok = false; }
+    }
+    if (!ok) showViewerFallback(def);
+    if (!fromHistory) {
+      try {
+        var st = history.state;
+        if (!(st && st.ycShowroom === 1 && st.panel === 'viewer')) history.pushState({ ycShowroom: 1, panel: 'viewer' }, '');
+      } catch (e) { }
+    }
+    markDirty();
+  }
+
+  function doCloseViewer() {
+    if (!vmEl || vmEl.hidden) return;
+    vmEl.hidden = true;
+    stopViewerLoop();
+    if (vDrag) vDrag.on = false;
+    markDirty();
+  }
+
+  function closeViewer(fromHistory) {
+    if (!vmEl || vmEl.hidden) return;
+    doCloseViewer();
+    if (!fromHistory) {
+      try {
+        var st = history.state;
+        if (st && st.ycShowroom === 1 && st.panel === 'viewer') history.back();
+      } catch (e) { }
+    }
+  }
+
+  if (vcCanvas) {
+    vcCanvas.addEventListener('pointerdown', function (e) {
+      vDrag = { on: true, id: e.pointerId, x: e.clientX };
+      if (vcCanvas.setPointerCapture) vcCanvas.setPointerCapture(e.pointerId);
+      if (vHint) vHint.classList.add('off');
+      e.preventDefault();
+    });
+    vcCanvas.addEventListener('pointermove', function (e) {
+      if (!vDrag || !vDrag.on || e.pointerId !== vDrag.id) return;
+      var dx = e.clientX - vDrag.x; vDrag.x = e.clientX;
+      vTarget += dx * 0.012;
+    });
+    function vEnd(e) { if (vDrag && e && e.pointerId !== vDrag.id) return; if (vDrag) vDrag.on = false; }
+    vcCanvas.addEventListener('pointerup', vEnd);
+    vcCanvas.addEventListener('pointercancel', vEnd);
+  }
+  if (vLeftBtn) vLeftBtn.addEventListener('click', function () { vTarget -= Math.PI / 4; if (vHint) vHint.classList.add('off'); });
+  if (vRightBtn) vRightBtn.addEventListener('click', function () { vTarget += Math.PI / 4; if (vHint) vHint.classList.add('off'); });
+  if (vAutoBtn) vAutoBtn.addEventListener('click', function () {
+    vAuto = !vAuto;
+    vAutoBtn.setAttribute('aria-pressed', vAuto ? 'true' : 'false');
+    if (vHint) vHint.classList.add('off');
+  });
+  var vmBack = doc.getElementById('vmodalBack'), vmX = doc.getElementById('vmodalX');
+  if (vmBack) vmBack.addEventListener('click', function () { closeViewer(); });
+  if (vmX) vmX.addEventListener('click', function () { closeViewer(); });
 
   /* =====================================================================
      구역 바
@@ -1871,6 +2586,7 @@
 
   function update(dt) {
     var moved = false;
+    if ((bpEl && !bpEl.hidden) || (vmEl && !vmEl.hidden)) return false;
     if (tween) {
       tween.t += dt;
       var k = Math.min(1, tween.t / tween.dur);
@@ -1924,7 +2640,7 @@
     var shown = 0, px = [], py = [];
     for (var j = 0; j < cand.length; j++) {
       var c = cand[j];
-      var keep = c.def.go || shown < 3;
+      var keep = c.def.go || c.def.keep || shown < 3;
       if (keep) {
         for (var k2 = 0; k2 < px.length; k2++) {
           if (Math.abs(c.x - px[k2]) < (W < 600 ? 112 : 180) && Math.abs(c.y - py[k2]) < 38) { keep = false; break; }
@@ -1957,6 +2673,7 @@
     camera.fov = (W / H < 1) ? 70 : 60;
     camera.updateProjectionMatrix();
     renderer.setSize(W, H, false);
+    if (vmEl && !vmEl.hidden) resizeViewer();
     markDirty();
   }
   window.addEventListener('resize', onResize);
@@ -1966,7 +2683,7 @@
      시작
      ===================================================================== */
   syncZoneBar();
-  applyPreset(ZONES[0], true);
+  applyPreset(STREET_PRESET, true);
   renderer.render(sceneFor(cur), camera);
   try { performance.mark('first-frame'); } catch (e) { }
   requestAnimationFrame(tick);
@@ -1985,7 +2702,7 @@
       openInfo({
         k: 'YOUNG & CLASSIC · 3D SHOWROOM',
         t: '영앤클래식 3D 쇼룸',
-        b: '부티크 앞 거리에서 문을 열고 들어가 여성·남성 클래식 존과 아우터 쇼케이스, 액세서리 라운지까지 걸어서 둘러보세요. 화면을 드래그하거나 조이스틱으로 이동하고, 아래 구역 버튼으로 바로 이동할 수 있습니다.',
+        b: '부티크 앞 거리에서 문을 열고 들어가 입구 · 01 영·트렌디 · 02 클래식 아우터 · 03 공식 브랜드관을 둘러보세요. 화면을 드래그하거나 WASD·조이스틱으로 걸어 다니고, 아래 원클릭 구역 점프 버튼으로 바로 이동할 수 있습니다. 진열된 코디를 클릭하면 360° 뷰어가 열립니다.',
         nv: it.nv, cp: it.cp,
         tag: AFFIL
       });
@@ -2005,6 +2722,10 @@
           TEX.sign.image = signCanvas(); TEX.sign.needsUpdate = true;
           TEX.brandWall.image = brandWallCanvas(); TEX.brandWall.needsUpdate = true;
           TEX.aFrame.image = aFrameCanvas(); TEX.aFrame.needsUpdate = true;
+          TEX.brandBooth.image = brandBoothSignCanvas(); TEX.brandBooth.needsUpdate = true;
+          for (var bt = 0; bt < boothTex.length; bt++) {
+            boothTex[bt].t.image = boothTex[bt].make(); boothTex[bt].t.needsUpdate = true;
+          }
           markDirty();
         } catch (e) { }
       });
