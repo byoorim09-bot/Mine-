@@ -31,6 +31,64 @@
   var dirty = true;
   function markDirty() { dirty = true; }
 
+  /* =====================================================================
+     배경음악(BGM) — 잔잔한 부티크 라운지 재즈 피아노 (assets/bgm.mp3, 로컬)
+     · 브라우저 자동재생 정책상 첫 사용자 제스처(입장 클릭·터치) 때부터 재생
+     · 기본 볼륨 0.27로 은은하게 루프 · 상단 바 버튼으로 언제든 켜기/끄기(상태 기억)
+     ===================================================================== */
+  var bgmEl = doc.getElementById('bgm');
+  var bgmBtn = doc.getElementById('bgmBtn');
+  var BGM_VOL = 0.27;
+  var bgmWanted = true, bgmPlaying = false, bgmPausedByHide = false;
+  try { if (window.localStorage && localStorage.getItem('yc_bgm') === '0') bgmWanted = false; } catch (e) { }
+  function syncBgmBtn() {
+    if (!bgmBtn) return;
+    var on = bgmWanted;
+    bgmBtn.classList.toggle('on', on);
+    bgmBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    bgmBtn.setAttribute('aria-label', on ? '배경음악 끄기' : '배경음악 켜기');
+    bgmBtn.title = on ? '배경음악 끄기' : '배경음악 켜기';
+  }
+  function bgmApply() {
+    syncBgmBtn();
+    if (!bgmEl) return;
+    if (bgmWanted) {
+      try {
+        bgmEl.volume = BGM_VOL;
+        var p = bgmEl.play();
+        if (p && p.then) p.then(function () { bgmPlaying = true; syncBgmBtn(); }).catch(function () { bgmPlaying = false; });
+        else bgmPlaying = true;
+      } catch (e) { }
+    } else {
+      try { bgmEl.pause(); } catch (e) { }
+      bgmPlaying = false;
+    }
+  }
+  function bgmKick() { if (bgmEl && bgmWanted && !bgmPlaying) bgmApply(); }
+  if (bgmEl) {
+    try { bgmEl.load(); } catch (e) { }
+    document.addEventListener('pointerdown', bgmKick, { passive: true });
+    document.addEventListener('touchstart', bgmKick, { passive: true });
+    document.addEventListener('keydown', bgmKick);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        if (bgmPlaying) { try { bgmEl.pause(); } catch (e) { } bgmPausedByHide = true; }
+      } else if (bgmPausedByHide) {
+        bgmPausedByHide = false;
+        if (bgmWanted) bgmApply();
+      }
+    });
+  }
+  if (bgmBtn) bgmBtn.addEventListener('click', function (e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    bgmWanted = !bgmWanted;
+    bgmPausedByHide = false;
+    try { if (window.localStorage) localStorage.setItem('yc_bgm', bgmWanted ? '1' : '0'); } catch (e2) { }
+    bgmPlaying = false;
+    bgmApply();
+  });
+  syncBgmBtn();
+
   var renderer;
   try {
     renderer = new T.WebGLRenderer({ canvas: canvas, antialias: !MOB, powerPreference: 'high-performance' });
@@ -609,6 +667,361 @@
     white: std({ color: 0xFCFAF6, roughness: 0.82 }),
     screenGlow: new T.MeshBasicMaterial({ color: 0xFFF3DF, transparent: true, opacity: 0.42 })
   };
+
+  /* =====================================================================
+     실물 CC0 3D 의류 모델 (showroom/models/*.glb)
+     · Mint.gg 무료 3D 모델 라이브러리(CC0 1.0, 출처 표기 불필요·상업적 이용 가능)의
+       실제 코트·재킷·니트·셔츠·팬츠·스커트·신발·가방·머플러 GLB를 경량화해 로컬에 둡니다.
+     · three.js GLTFLoader(assets/GLTFLoader.js, 로컬)로 불러오고, 코디·상품의
+       대표 색상(카멜·초콜릿 브라운·네이비·블랙·버건디 등)에 맞춰 원단 텍스처의 명암을
+       살린 채 색을 입힙니다(원래 색과 같으면 원본 텍스처 그대로).
+     · 로딩은 필요한 모델만 비동기로 — 장면·뷰어가 멈추지 않고, 준비되면 markDirty().
+     ===================================================================== */
+  var GLB_BASE = 'models/';
+  var GLB_MODELS = {
+    /* cls: outer/top/bottom = 몸에 입힌 옷(wear: [아래끝, 위끝] m) · shoes = 신발 한 켤레 · prop = 선반 소품 */
+    trench:         { f: 'trench.glb',        cls: 'outer',  wear: [0.20, 1.50], native: ['카멜', '베이지', '샴페인'] },
+    coat:           { f: 'coat.glb',          cls: 'outer',  wear: [0.15, 1.50], native: ['블랙', '차콜'] },
+    'blazer-navy':  { f: 'blazer-navy.glb',   cls: 'outer',  wear: [0.77, 1.50], native: ['네이비'] },
+    'blazer-women': { f: 'blazer-women.glb',  cls: 'outer',  wear: [0.78, 1.50], native: ['블랙'] },
+    parka:          { f: 'parka.glb',         cls: 'outer',  wear: [0.62, 1.52], native: ['올리브'] },
+    bomber:         { f: 'bomber.glb',        cls: 'outer',  wear: [0.74, 1.50], native: ['브라운'] },
+    knit:           { f: 'knit.glb',          cls: 'top',    wear: [0.80, 1.50], native: ['오트밀', '크림', '아이보리'] },
+    turtleneck:     { f: 'turtleneck.glb',    cls: 'top',    wear: [0.80, 1.51], native: ['블랙'] },
+    shirt:          { f: 'shirt.glb',         cls: 'top',    wear: [0.82, 1.50], native: ['화이트', '아이보리'] },
+    blouse:         { f: 'blouse.glb',        cls: 'top',    wear: [0.82, 1.50], native: ['화이트', '아이보리', '샴페인'] },
+    trousers:       { f: 'trousers.glb',      cls: 'bottom', wear: [0.02, 1.06], native: ['블랙', '차콜'] },
+    jeans:          { f: 'jeans.glb',         cls: 'bottom', wear: [0.02, 1.06], native: ['블랙'] },
+    skirt:          { f: 'skirt.glb',         cls: 'bottom', wear: [0.08, 1.06], native: ['그레이'] },
+    'ankle-boot':   { f: 'ankle-boot.glb',    cls: 'shoes',  len: 0.265, spread: 0.10,  native: ['블랙'] },
+    loafer:         { f: 'loafer.glb',        cls: 'shoes',  len: 0.285, spread: 0.10,  native: ['브라운'] },
+    oxford:         { f: 'oxford.glb',        cls: 'shoes',  len: 0.29,  spread: 0.10,  native: ['블랙'] },
+    pump:           { f: 'pump.glb',          cls: 'shoes',  len: 0.26,  spread: 0.085, native: ['블랙'] },
+    sneaker:        { f: 'sneaker.glb',       cls: 'shoes',  len: 0.29,  spread: 0.10,  native: ['화이트'] },
+    handbag:        { f: 'handbag.glb',       cls: 'prop',   prop: ['y', 0.30], native: ['블랙'] },
+    messenger:      { f: 'messenger.glb',     cls: 'prop',   prop: ['x', 0.38], native: ['브라운'] },
+    crossbody:      { f: 'crossbody.glb',     cls: 'prop',   prop: ['x', 0.28], native: ['블랙', '네이비'] },
+    scarf:          { f: 'scarf.glb',         cls: 'prop',   prop: ['x', 0.50], native: ['로즈'] }
+  };
+
+  /* 상품(종류·성별·색) → GLB 모델 키. 없으면 null(사진으로 보여줌) */
+  function glbKeyForItem(it) {
+    if (!it || !it.k) return null;
+    var k = it.k, c = it.c, g = it.g, col = it.col || '', n = it.n || '';
+    if (c === 'outer') {
+      if (k === 'coat') return (g === 'f' || col === '카멜' || col === '베이지' || col === '오트밀' || col === '크림') ? 'trench' : 'coat';
+      if (k === 'trench') return 'trench';
+      if (k === 'padding') return 'parka';
+      if (k === 'cardigan') return 'knit';
+      if (k === 'blazer') return g === 'f' ? 'blazer-women' : 'blazer-navy';
+      if (k === 'jacket' || k === 'trackjacket') return 'bomber';
+      return null;
+    }
+    if (c === 'top') {
+      if (k === 'knit' || k === 'sweatshirt' || k === 'hoodie') return 'knit';
+      if (k === 'turtleneck') return 'turtleneck';
+      if (k === 'blouse') return 'blouse';
+      if (k === 'shirt' || k === 'polo' || k === 'tee') return 'shirt';
+      return 'shirt';
+    }
+    if (c === 'bottom') {
+      if (k === 'skirt') return 'skirt';
+      if (k === 'jeans') return 'jeans';
+      return 'trousers';
+    }
+    if (c === 'shoes') {
+      if (k === 'boot') return 'ankle-boot';
+      if (k === 'loafer') return 'loafer';
+      if (k === 'derby' || k === 'oxford') return 'oxford';
+      if (k === 'pump' || k === 'flat') return 'pump';
+      if (k === 'sneaker') return 'sneaker';
+      return null;
+    }
+    if (c === 'acc') {
+      if (k === 'scarf') return 'scarf';
+      if (k === 'bag' || k === 'tote') return /크로스/.test(n) ? 'crossbody' : /브리프/.test(n) ? 'messenger' : 'handbag';
+      return null;
+    }
+    return null;
+  }
+  /* 대표 색상(한글) → 0xRRGGBB. 원래 모델 색과 같으면 null(원본 텍스처 유지) */
+  function glbTintFor(key, col) {
+    var d = GLB_MODELS[key];
+    if (!d || !col) return null;
+    if (d.native && d.native.indexOf(col) >= 0) return null;
+    var hex = VM_COL[col];
+    if (hex == null) {
+      if (/그레이/.test(col)) hex = 0x8A8D93;
+      else if (/브라운/.test(col)) hex = 0x5A3A26;
+      else hex = 0x6E7480;
+    }
+    return hex;
+  }
+  /* 코디(룩) → 입힐 부위 목록: 아우터(또는 상의) + 하의 + 신발 (+ 가방·머플러 소품) */
+  function glbPartsForLook(id) {
+    var l = look(id), ids = l.items || [], outer = null, top = null, bottom = null, shoes = null, acc = null;
+    for (var i = 0; i < ids.length; i++) {
+      var it = item(ids[i]);
+      if (!outer && it.c === 'outer') outer = it;
+      else if (!top && it.c === 'top') top = it;
+      else if (!bottom && it.c === 'bottom') bottom = it;
+      else if (!shoes && it.c === 'shoes') shoes = it;
+      else if (!acc && it.c === 'acc') acc = it;
+    }
+    var parts = [];
+    var main = outer || top;
+    if (main) {
+      var mk = glbKeyForItem(main);
+      if (mk) parts.push({ key: mk, tint: glbTintFor(mk, main.col) });
+    }
+    if (bottom) {
+      var bk = glbKeyForItem(bottom);
+      if (bk) {
+        /* 아우터 안쪽에 입는 바지는 겹침(poke-through)을 막기 위해 가로를 살짝 줄임 */
+        var slim = (outer && (bk === 'trousers' || bk === 'jeans')) ? 0.84 : 1;
+        parts.push({ key: bk, tint: glbTintFor(bk, bottom.col), slim: slim });
+      }
+    }
+    if (shoes) { var sk = glbKeyForItem(shoes); if (sk) parts.push({ key: sk, tint: glbTintFor(sk, shoes.col) }); }
+    if (acc) { var ak = glbKeyForItem(acc); if (ak && GLB_MODELS[ak].cls === 'prop') parts.push({ key: ak, tint: glbTintFor(ak, acc.col), side: true }); }
+    return { parts: parts, hasOuter: !!outer };
+  }
+  /* 단일 상품 → 부위 목록 */
+  function glbPartsForItem(id) {
+    var it = item(id), key = glbKeyForItem(it);
+    if (!key) return { parts: [], hasOuter: false };
+    var d = GLB_MODELS[key];
+    return { parts: [{ key: key, tint: glbTintFor(key, it.col) }], hasOuter: d.cls === 'outer' };
+  }
+
+  var gltfLoader = (T.GLTFLoader ? new T.GLTFLoader() : null);
+  var glbCache = {};       /* key → { st: 0 로딩/1 완료/-1 실패, cbs, tpl, base, stats, box, mat, matInfo } */
+  var glbMatCache = {};    /* key|tint → MeshStandardMaterial */
+  var glbTintCache = {};   /* key|tint → CanvasTexture */
+
+  function glbLumStats(img) {
+    var out = { lo: 0.25, hi: 0.85 };
+    try {
+      var S = 96, cv = cvs(S, S), g = cv.getContext('2d');
+      g.drawImage(img, 0, 0, S, S);
+      var d = g.getImageData(0, 0, S, S).data, hist = [], n = 0, i;
+      for (i = 0; i < 64; i++) hist[i] = 0;
+      for (i = 0; i < d.length; i += 4) {
+        var l = (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
+        var b = Math.max(0, Math.min(63, Math.floor(l * 64)));
+        hist[b]++; n++;
+      }
+      var acc = 0, lo = 0, hi = 63;
+      for (i = 0; i < 64; i++) { acc += hist[i]; if (acc >= n * 0.03) { lo = i; break; } }
+      acc = 0;
+      for (i = 63; i >= 0; i--) { acc += hist[i]; if (acc >= n * 0.03) { hi = i; break; } }
+      out.lo = lo / 64; out.hi = (hi + 1) / 64;
+      if (out.hi - out.lo < 0.10) { out.hi = Math.min(1, out.lo + 0.10); out.lo = Math.max(0, out.hi - 0.10); }
+    } catch (e) { }
+    return out;
+  }
+
+  function loadGLB(key, cb) {
+    var def = GLB_MODELS[key];
+    if (!def || !gltfLoader) { if (cb) cb(null); return; }
+    var c = glbCache[key];
+    if (!c) {
+      c = glbCache[key] = { st: 0, cbs: [], tpl: null, base: null, stats: null, box: null };
+      try {
+        gltfLoader.load(GLB_BASE + def.f, function (gltf) {
+          try {
+            var tpl = gltf.scene, base = null;
+            tpl.updateMatrixWorld(true);
+            tpl.traverse(function (o) {
+              if (o.isMesh) {
+                o.castShadow = !MOB; o.receiveShadow = !MOB;
+                if (!base && o.material) base = o.material;
+              }
+            });
+            if (!base) throw new Error('no material');
+            if (base.map) {
+              if ('colorSpace' in base.map) base.map.colorSpace = T.SRGBColorSpace;
+              try { base.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); } catch (e) { }
+              c.stats = glbLumStats(base.map.image);
+            }
+            c.tpl = tpl; c.base = base;
+            c.box = new T.Box3().setFromObject(tpl);
+            c.st = 1;
+          } catch (e) { c.st = -1; }
+          var q = c.cbs; c.cbs = [];
+          for (var i = 0; i < q.length; i++) { try { q[i](c.st === 1 ? c : null); } catch (e2) { } }
+          markDirty();
+        }, undefined, function () {
+          c.st = -1;
+          var q = c.cbs; c.cbs = [];
+          for (var i = 0; i < q.length; i++) { try { q[i](null); } catch (e2) { } }
+        });
+      } catch (e) { c.st = -1; }
+    }
+    if (c.st === 1) { if (cb) cb(c); return; }
+    if (c.st === -1) { if (cb) cb(null); return; }
+    if (cb) c.cbs.push(cb);
+  }
+
+  /* 원단 텍스처의 명암(주름·라펠·소매 음영)을 그대로 두고 대표 색상으로 염색한 CanvasTexture */
+  function glbMaterial(key, tint) {
+    var mk = key + '|' + (tint == null ? 'o' : tint);
+    if (glbMatCache[mk]) return glbMatCache[mk];
+    var c = glbCache[key];
+    var m = c.base.clone();
+    if (tint != null && c.base.map && c.base.map.image) {
+      var t = glbTintCache[mk];
+      if (!t) {
+        try {
+          var img = c.base.map.image;
+          var iw = img.width || 1024, ih = img.height || 1024;
+          var cap2 = Math.min(512, Math.max(iw, ih));
+          var w2 = Math.max(1, Math.round(iw * cap2 / Math.max(iw, ih))), h2 = Math.max(1, Math.round(ih * cap2 / Math.max(iw, ih)));
+          var cv = cvs(w2, h2), g = cv.getContext('2d');
+          g.drawImage(img, 0, 0, w2, h2);
+          var id = g.getImageData(0, 0, w2, h2), d = id.data;
+          var lo = c.stats ? c.stats.lo : 0.25, hi = c.stats ? c.stats.hi : 0.85, rng = Math.max(0.08, hi - lo);
+          var tr = (tint >> 16 & 255) / 255, tg = (tint >> 8 & 255) / 255, tb = (tint & 255) / 255;
+          var mx = Math.max(tr, tg, tb, 0.001), cap = 1 / mx;
+          var baseS = 0.56, amp = 0.62;
+          for (var i = 0; i < d.length; i += 4) {
+            var lum = (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
+            var s = baseS + amp * Math.max(0, Math.min(1, (lum - lo) / rng));
+            if (s > cap) s = cap;
+            d[i] = Math.min(255, tr * s * 255);
+            d[i + 1] = Math.min(255, tg * s * 255);
+            d[i + 2] = Math.min(255, tb * s * 255);
+          }
+          g.putImageData(id, 0, 0);
+          t = new T.CanvasTexture(cv);
+          if ('colorSpace' in t) t.colorSpace = T.SRGBColorSpace;
+          t.flipY = c.base.map.flipY;
+          t.wrapS = c.base.map.wrapS; t.wrapT = c.base.map.wrapT;
+          t.anisotropy = c.base.map.anisotropy || 4;
+          t.needsUpdate = true;
+          glbTintCache[mk] = t;
+        } catch (e) { t = null; }
+      }
+      if (t) { m.map = t; if (m.color) m.color.setRGB(1, 1, 1); }
+    }
+    /* 옷감 느낌 — 환경 반사(금속 광택)를 줄여 매트하게 */
+    if ('envMapIntensity' in m) m.envMapIntensity = 0.55;
+    m.needsUpdate = true;
+    glbMatCache[mk] = m;
+    return m;
+  }
+
+  function glbInstance(key, tint) {
+    var c = glbCache[key];
+    if (!c || !c.tpl) return null;
+    var mat = glbMaterial(key, tint);
+    var g = c.tpl.clone(true);
+    g.traverse(function (o) { if (o.isMesh) { o.material = mat; o.castShadow = !MOB; o.receiveShadow = !MOB; } });
+    return g;
+  }
+
+  /* 상품/코디 하나의 부위(key,tint)를 몸 비율 좌표(발바닥 y=0, m)에 놓습니다. */
+  function glbPartInto(group, part) {
+    var key = part.key, def = GLB_MODELS[key];
+    if (!def) return;
+    var c = glbCache[key];
+    if (!c || !c.tpl || !c.box) return;
+    var b = c.box, sx = Math.max(0.001, b.max.x - b.min.x), sy = Math.max(0.001, b.max.y - b.min.y), sz = Math.max(0.001, b.max.z - b.min.z);
+    var cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
+    if (def.cls === 'shoes') {
+      [-1, 1].forEach(function (sgn) {
+        var g = glbInstance(key, part.tint);
+        if (!g) return;
+        g.scale.setScalar(def.len / sz);
+        g.position.set(sgn * def.spread - cx * def.len / sz, -b.min.y * def.len / sz, 0.03 - cz * def.len / sz);
+        group.add(g);
+      });
+    } else if (def.cls === 'prop') {
+      var pg = glbInstance(key, part.tint);
+      if (!pg) return;
+      var ax = def.prop[0], target = def.prop[1];
+      var s = target / (ax === 'y' ? sy : ax === 'x' ? sx : sz);
+      pg.scale.setScalar(s);
+      var side = !!part.side;
+      var px = side ? 0.52 : 0, pz = side ? 0.10 : 0.02;
+      if (side && ax === 'x' && target > 0.33) px = 0.60;
+      pg.position.set(px - cx * s, -b.min.y * s, pz - cz * s);
+      pg.rotation.y = side ? -0.35 : -0.25;
+      group.add(pg);
+    } else {
+      var w = def.wear || [0.2, 1.5];
+      var gg = glbInstance(key, part.tint);
+      if (!gg) return;
+      var sc = (w[1] - w[0]) / sy;
+      var slim = part.slim || 1;
+      gg.scale.set(sc * slim, sc, sc * slim);
+      gg.position.set(-cx * sc * slim, w[0] - b.min.y * sc, -cz * sc * slim);
+      group.add(gg);
+    }
+  }
+
+  /* 부위 목록을 GLB 로딩 후 group 에 채웁니다. 로딩 전·실패 시에는 legacy()가 있으면 잠시 보여 줍니다. */
+  function glbFill(group, parts, opts) {
+    opts = opts || {};
+    var token = opts.token;          /* 늦게 도착한 이전 요청 무시 */
+    var need = parts.length, doneCount = 0, anyOk = false, built = false;
+    if (!parts || !parts.length || !gltfLoader) { if (opts.done) opts.done(false); return; }
+    parts.forEach(function (p) {
+      var k = typeof p === 'string' ? p : p.key;
+      if (!GLB_MODELS[k]) { doneCount++; return; }
+      loadGLB(k, function (c) {
+        doneCount++;
+        if (c) anyOk = true;
+        if (doneCount < need || built) return;
+        built = true;
+        if (opts.token !== undefined && opts.token !== token) { if (opts.done) opts.done(false); return; }
+        if (!anyOk) { if (opts.done) opts.done(false); return; }
+        /* 같은 key 가 두 번 들어와도 한 번만 — 로딩된 부위만 몸 비율 좌표에 놓기 */
+        var seen = {};
+        parts.forEach(function (pp) {
+          var pk = typeof pp === 'string' ? pp : pp.key;
+          if (seen[pk]) return;
+          if (!glbCache[pk] || glbCache[pk].st !== 1) return;
+          seen[pk] = 1;
+          var part = typeof pp === 'string' ? { key: pp, tint: glbTintFor(pp, opts.col) } : pp;
+          try { glbPartInto(group, part); } catch (e) { if (window.console) console.warn('glbPart', pk, e && e.message); }
+        });
+        if (opts.done) opts.done(true);
+        markDirty();
+      });
+    });
+  }
+  /* 전역 로딩 토큰 버전 — 같은 group 에 중복 채우기 방지 */
+
+  /* 장면 속 입체 마네킹 — 실제 GLB 의류 아웃핏(코트+하의+신발)을 세웁니다. 로딩되면 자동으로 나타납니다. */
+  function glbSceneMannequin(parent, o) {
+    var holder = new T.Group();
+    holder.position.set(o.x || 0, o.y || 0, o.z || 0);
+    if (o.s) holder.scale.setScalar(o.s);
+    if (o.ry) holder.rotation.y = o.ry;
+    parent.add(holder);
+    var parts = [];
+    for (var i = 0; i < o.parts.length; i++) {
+      var p = o.parts[i];
+      if (!p.key || !GLB_MODELS[p.key]) continue;
+      var slim = 1;
+      if (i > 0 && (p.key === 'trousers' || p.key === 'jeans')) slim = 0.84;
+      parts.push({ key: p.key, tint: glbTintFor(p.key, p.col), side: !!p.side, slim: slim });
+    }
+    glbFill(holder, parts, {});
+    return holder;
+  }
+  /* 진열대 위 실제 3D 신발 한 켤레 */
+  function glbShoesPair(parent, key, col, o) {
+    o = o || {};
+    var holder = new T.Group();
+    holder.position.set(o.x || 0, o.y || 0, o.z || 0);
+    if (o.ry) holder.rotation.y = o.ry;
+    if (o.s) holder.scale.setScalar(o.s);
+    parent.add(holder);
+    glbFill(holder, [{ key: key, tint: glbTintFor(key, col) }], {});
+    return holder;
+  }
 
   /* =====================================================================
      헬퍼
@@ -1439,12 +1852,10 @@
       sc.add(al);
     });
 
-    /* 아우터 존 마네킹 2기 (니치 앞) */
-    var of1 = dressForm(M.woolCamel, { coat: true });
-    of1.position.set(-1.45, 0, -5.5); sc.add(castOn(of1));
+    /* 아우터 존 마네킹 2기 (니치 앞) — 실제 CC0 GLB 의류 모델 */
+    glbSceneMannequin(sc, { x: -1.45, z: -5.5, parts: [{ key: 'trench', col: '카멜' }, { key: 'trousers', col: '차콜' }, { key: 'oxford', col: '블랙' }] });
     BLOCKS.push({ x1: -1.8, x2: -1.1, z1: -5.85, z2: -5.15 });
-    var of2 = dressForm(M.woolNavy, { coat: true });
-    of2.position.set(1.45, 0, -5.5); sc.add(castOn(of2));
+    glbSceneMannequin(sc, { x: 1.45, z: -5.5, parts: [{ key: 'coat', col: '네이비' }, { key: 'trousers', col: '라이트그레이' }, { key: 'oxford', col: '블랙' }] });
     BLOCKS.push({ x1: 1.1, x2: 1.8, z1: -5.85, z2: -5.15 });
 
     /* ---- 여성 존 (서쪽) ---- */
@@ -1503,9 +1914,8 @@
       g.position.set(IX1 + 0.22, 0, -6.0);
       sc.add(castOn(g));
     })();
-    /* 여성 마네킹 */
-    var wf = dressForm(M.woolCamel, { coat: true });
-    wf.position.set(-9.4, 0, 1.3); sc.add(castOn(wf));
+    /* 여성 마네킹 — 초콜릿 브라운 벨티드 코트(f_o10) */
+    glbSceneMannequin(sc, { x: -9.4, z: 1.3, ry: 0.55, parts: [{ key: 'trench', col: '초콜릿 브라운' }, { key: 'skirt', col: '블랙' }, { key: 'ankle-boot', col: '블랙' }] });
     BLOCKS.push({ x1: -9.75, x2: -9.05, z1: 0.95, z2: 1.65 });
 
     /* ---- 남성 존 (동쪽) ---- */
@@ -1558,8 +1968,8 @@
       g.position.set(IX2 - 0.22, 0, -6.0);
       sc.add(castOn(g));
     })();
-    var mf = dressForm(M.woolNavy, { coat: true });
-    mf.position.set(9.4, 0, 1.3); sc.add(castOn(mf));
+    /* 남성 마네킹 — 초콜릿 브라운 하프 코트(m_o11) */
+    glbSceneMannequin(sc, { x: 9.4, z: 1.3, ry: -0.55, parts: [{ key: 'coat', col: '초콜릿 브라운' }, { key: 'trousers', col: '네이비' }, { key: 'oxford', col: '블랙' }] });
     BLOCKS.push({ x1: 9.05, x2: 9.75, z1: 0.95, z2: 1.65 });
 
     /* ---- 중앙 메인 단상 (시즌 대표 코디 — 초콜릿 브라운 하프코트) ---- */
@@ -1573,14 +1983,8 @@
       g.add(cyl(1.1, 1.1, 0.03, 44, M.goldSoft, 0, 0.165, 0));
       g.add(cyl(0.88, 0.92, 0.15, 44, M.marbleTop, 0, 0.25, 0));
       g.add(cyl(0.9, 0.9, 0.025, 44, M.gold, 0, 0.335, 0));
-      /* 시즌 대표 마네킹 + 버건디 머플러 */
-      var sig = dressForm(M.woolChoco, { coat: true });
-      sig.scale.set(1.14, 1.14, 1.14);
-      sig.position.set(0, 0.35, 0.12);
-      var scf = new T.Mesh(new T.TorusGeometry(0.13, 0.05, 8, 20), M.woolBurg);
-      scf.rotation.x = Math.PI / 2; scf.position.set(0, 1.33, 0.02);
-      sig.add(scf);
-      g.add(castOn(sig));
+      /* 시즌 대표 마네킹 — 초콜릿 브라운 오버코트 + 니트·슬랙스·구두 (실제 CC0 GLB) */
+      glbSceneMannequin(g, { x: 0, y: 0.35, z: 0.12, s: 1.14, parts: [{ key: 'coat', col: '초콜릿 브라운' }, { key: 'trousers', col: '라이트그레이' }, { key: 'oxford', col: '블랙' }] });
       /* 뒤쪽 아치 백드롭 + 시즌 룩 사진 */
       var arch = archDisplay(2.3, 1.85);
       arch.position.set(0, 0, -0.72);
@@ -1608,6 +2012,8 @@
       card.position.set(0, 0.86, 0.02);
       card.rotation.x = -0.3;
       v.add(card);
+      /* 진열대 위 실제 3D 신발 (여성 f_s1 누드 펌프스 · 남성 m_s1 브라운 로퍼) */
+      glbShoesPair(v, s.id === 'f_s1' ? 'pump' : 'loafer', item(s.id).col || '', { y: 0.68, z: 0.04, s: 1.05 });
       v.add(box(0.42, 0.11, 0.02, std({ map: tex(plateCanvas(item(s.id).n), 1, 1) }), 0, 0.42, 0.26));
       v.position.set(s.x, 0, 0.55);
       sc.add(castOn(v));
@@ -1953,6 +2359,7 @@
   doc.getElementById('stage').appendChild(fade);
 
   function goZone(id) {
+    try { bgmKick(); } catch (e) { }
     var z = zoneById(id);
     if (!z) return;
     curZone = id;
@@ -2304,9 +2711,13 @@
   var vK = doc.getElementById('vK'), vN = doc.getElementById('vN'), vP = doc.getElementById('vP');
   var vB = doc.getElementById('vB'), vC = doc.getElementById('vC'), vTag = doc.getElementById('vTag');
   var vAutoBtn = doc.getElementById('vAuto'), vLeftBtn = doc.getElementById('vLeft'), vRightBtn = doc.getElementById('vRight');
+  var vmStage = doc.getElementById('vmStage');
+  var vModeBox = doc.getElementById('vMode'), vMode3d = doc.getElementById('vMode3d'), vModePhoto = doc.getElementById('vModePhoto');
+  var vPhoto = doc.getElementById('vPhoto'), vPhotoImg = doc.getElementById('vPhotoImg');
   var lastViewerDef = null;
   var vRenderer = null, vScene = null, vCam = null, vSpin = null, vRaf = 0, vAuto = true;
   var vReady = false, vFailed = false, vTarget = 0, vDrag = null, vLastT = 0;
+  var vToken = 0, vHasGLB = false, vPhotoMode = false, vPlaceholder = null;
 
   var VM_COL = {
     '카멜': 0xB98A56, '초콜릿 브라운': 0x4A3022, '브라운': 0x5A3A26, '네이비': 0x1E2A4A,
@@ -2391,8 +2802,8 @@
       vScene = new T.Scene();
       if (envRT) vScene.environment = envRT;
       vCam = new T.PerspectiveCamera(34, 1, 0.1, 30);
-      vCam.position.set(0, 1.45, 4.65);
-      vCam.lookAt(0, 1.14, 0);
+      vCam.position.set(0, 1.42, 4.05);
+      vCam.lookAt(0, 1.12, 0);
       vScene.add(new T.HemisphereLight(0xFFF8EC, 0xD8CBB8, 1.05));
       var key = new T.DirectionalLight(0xFFF1DC, 1.5); key.position.set(3, 5, 4); vScene.add(key);
       var rimL = new T.DirectionalLight(0xE4D8FF, 0.7); rimL.position.set(-4, 3, -3); vScene.add(rimL);
@@ -2427,10 +2838,57 @@
         if (vDrag && vDrag.on) vSpin.rotation.y = vTarget;
         else vSpin.rotation.y += (vTarget - vSpin.rotation.y) * Math.min(1, dt * 9);
       }
-      if (vRenderer && vScene && vCam) vRenderer.render(vScene, vCam);
+      if (vRenderer && vScene && vCam && !vPhotoMode) vRenderer.render(vScene, vCam);
       vRaf = requestAnimationFrame(step);
     }
     vRaf = requestAnimationFrame(step);
+  }
+
+  /* =====================================================================
+     360° 뷰어 — [3D 모델 / 실착장 사진] 전환 · 실제 CC0 GLB 아웃핏
+     ===================================================================== */
+  function viewerPhotoSrc(def) {
+    var ph = def && def.look ? look(def.look).img : (def && def.item ? item(def.item).img : '');
+    return ph ? '../' + ph : '';
+  }
+  function setViewerMode(mode) {
+    vPhotoMode = (mode === 'photo');
+    if (vmStage) vmStage.classList.toggle('photo', vPhotoMode);
+    if (vPhoto) vPhoto.hidden = !vPhotoMode;
+    if (vMode3d) vMode3d.setAttribute('aria-pressed', vPhotoMode ? 'false' : 'true');
+    if (vModePhoto) vModePhoto.setAttribute('aria-pressed', vPhotoMode ? 'true' : 'false');
+    if (vPhotoMode && vHint) vHint.classList.add('off');
+  }
+  function syncViewerMode() {
+    if (vPhotoMode) { setViewerMode('photo'); return; }
+    setViewerMode('3d');
+  }
+  function viewerHas3D(def) {
+    var info = def.look ? glbPartsForLook(def.look) : (def.item ? glbPartsForItem(def.item) : { parts: [] });
+    return !!(info.parts && info.parts.length && gltfLoader);
+  }
+
+  /* 뷰어 카메라 구도 — 코디(전신)는 기본, 단일 상품은 종류에 맞게 가까이/높이 조정 */
+  function setViewerCamera(def) {
+    if (!vCam) return;
+    var cls = null;
+    if (def && def.item) {
+      var k = glbKeyForItem(item(def.item));
+      if (k && GLB_MODELS[k]) cls = GLB_MODELS[k].cls;
+    }
+    if (def && def.look) {
+      vCam.position.set(0, 1.42, 4.05); vCam.lookAt(0, 1.12, 0);
+    } else if (cls === 'prop') {
+      vCam.position.set(0, 0.86, 2.05); vCam.lookAt(0, 0.40, 0);
+    } else if (cls === 'shoes') {
+      vCam.position.set(0, 0.80, 2.15); vCam.lookAt(0, 0.30, 0);
+    } else if (cls === 'bottom') {
+      vCam.position.set(0, 1.02, 3.35); vCam.lookAt(0, 0.82, 0);
+    } else if (cls === 'top' || cls === 'outer') {
+      vCam.position.set(0, 1.42, 3.55); vCam.lookAt(0, 1.20, 0);
+    } else {
+      vCam.position.set(0, 1.42, 4.05); vCam.lookAt(0, 1.12, 0);
+    }
   }
 
   function buildViewerScene(def) {
@@ -2438,20 +2896,48 @@
     vSpin = new T.Group();
     var c = viewerColors(def);
     var photo = def.look ? look(def.look).img : (def.item ? item(def.item).img : '');
-    /* 원형 회전 단상 — 상판에 실제 착장/상품 사진 */
+    /* 원형 회전 단상 — 대리석 상판 + 골드 링 */
     vSpin.add(cyl(0.86, 0.9, 0.14, 40, M.marbleTop, 0, 0.07, 0));
     var rim = new T.Mesh(new T.TorusGeometry(0.88, 0.028, 8, 40), M.gold);
     rim.rotation.x = Math.PI / 2; rim.position.y = 0.145; vSpin.add(rim);
-    if (photo) {
-      var top = mesh(new T.CircleGeometry(0.82, 40), imgMat(photo), 0, 0.143, 0);
-      top.rotation.x = -Math.PI / 2; vSpin.add(top);
-    }
+    /* GLB 로딩 전 임시 — 예전 마네킹을 잠시 보여 주고, 실제 모델이 도착하면 교체 */
+    vPlaceholder = new T.Group();
+    vPlaceholder.position.y = 0.145;
     var man = makeViewerMannequin(c);
-    man.position.y = 0.145;
-    vSpin.add(man);
+    vPlaceholder.add(man);
+    vSpin.add(vPlaceholder);
+    /* 실제 CC0 GLB 아웃핏 — 아우터(또는 상품) + 하의 + 신발 (+ 가방·머플러 소품) */
+    var modelGroup = new T.Group();
+    modelGroup.position.y = 0.143;
+    modelGroup.scale.setScalar(1.2);
+    vSpin.add(modelGroup);
     vScene.add(vSpin);
     vTarget = 0.45; vSpin.rotation.y = vTarget;
     resizeViewer();
+    vHasGLB = false;
+    setViewerCamera(def);
+    var token = ++vToken;
+    var info = def.look ? glbPartsForLook(def.look) : (def.item ? glbPartsForItem(def.item) : { parts: [] });
+    var parts = info.parts || [];
+    if (vMode3d) vMode3d.disabled = !(parts.length && gltfLoader);
+    if (parts.length && gltfLoader) {
+      glbFill(modelGroup, parts, {
+        token: token,
+        done: function (ok) {
+          if (token !== vToken) return;
+          if (ok) {
+            vHasGLB = true;
+            if (vPlaceholder && vPlaceholder.parent) vSpin.remove(vPlaceholder);
+            vPlaceholder = null;
+            syncViewerMode();
+            markDirty();
+          } else {
+            /* 모델을 불러오지 못하면 실제 사진으로 자동 전환 */
+            setViewerMode('photo');
+          }
+        }
+      });
+    }
   }
 
   function showViewerFallback(def) {
@@ -2494,16 +2980,22 @@
     vmEl.scrollTop = 0;
     if (vHint) vHint.classList.remove('off');
     if (vAutoBtn) vAutoBtn.setAttribute('aria-pressed', vAuto ? 'true' : 'false');
+    /* 사진 탭 이미지 + 초기 보기 방식(3D 모델 우선, 모델이 없으면 실착장 사진) */
+    var pSrc = viewerPhotoSrc(def);
+    if (vPhotoImg) { if (pSrc) vPhotoImg.src = pSrc; vPhotoImg.alt = (def.t || '') + ' 실착장 사진'; }
+    setViewerMode('3d');
     var ok = initViewer();
     if (ok) {
       try {
         buildViewerScene(def);
         vcCanvas.hidden = false;
         if (vFallback) vFallback.hidden = true;
+        if (vModeBox) vModeBox.hidden = false;
+        if (!(gltfLoader && viewerHas3D(def))) setViewerMode('photo');
         startViewerLoop();
       } catch (e) { ok = false; }
     }
-    if (!ok) showViewerFallback(def);
+    if (!ok) { if (vModeBox) vModeBox.hidden = true; showViewerFallback(def); }
     if (!fromHistory) {
       try {
         var st = history.state;
@@ -2558,6 +3050,13 @@
   var vmBack = doc.getElementById('vmodalBack'), vmX = doc.getElementById('vmodalX');
   if (vmBack) vmBack.addEventListener('click', function () { closeViewer(); });
   if (vmX) vmX.addEventListener('click', function () { closeViewer(); });
+  /* [3D 모델 / 실착장 사진] 전환 */
+  if (vMode3d) vMode3d.addEventListener('click', function () {
+    if (vMode3d.disabled) return;
+    setViewerMode('3d');
+    if (vHasGLB && vPlaceholder && vSpin && vPlaceholder.parent) { vSpin.remove(vPlaceholder); vPlaceholder = null; }
+  });
+  if (vModePhoto) vModePhoto.addEventListener('click', function () { setViewerMode('photo'); });
 
   /* =====================================================================
      구역 바
@@ -2729,6 +3228,18 @@
           markDirty();
         } catch (e) { }
       });
+    }
+  } catch (e) { }
+
+  /* 로컬 QA 전용(주소에 ?glbtest=1 을 붙였을 때만) — 코디·상품 뷰어를 직접 열어 봅니다 */
+  try {
+    if (/[?&]glbtest=1/.test(location.search)) {
+      window.__ycTest = {
+        look: function (id) { var d = lookDef(id, 'YOUNG & CLASSIC', ''); d.look = id; d.t = look(id).t; openViewer(d); return d.t; },
+        item: function (id) { var d = itemDef(id, 'YOUNG & CLASSIC', ''); d.item = id; openViewer(d); return d.t; },
+        front: function (a) { vAuto = false; vTarget = (a == null ? 0.22 : a); if (vAutoBtn) vAutoBtn.setAttribute('aria-pressed', 'false'); if (vHint) vHint.classList.add('off'); },
+        close: function () { doCloseViewer(); }
+      };
     }
   } catch (e) { }
 })();

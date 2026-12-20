@@ -53,7 +53,27 @@
   .tb-back svg{width:15px;height:15px}
   .tb-guide{padding:0 11px;font-size:12.5px}
   .tb-guide svg{width:15px;height:15px;color:var(--gold)}
-  .tb-back:active,.tb-guide:active,.tb-hall:active{transform:scale(.96)}
+  .tb-back:active,.tb-guide:active,.tb-hall:active,.tb-bgm:active{transform:scale(.96)}
+  /* 배경음악(BGM) 켜기/끄기 */
+  .tb-bgm{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;height:42px;padding:0 11px;border-radius:11px;
+    font-size:12.5px;font-weight:800;font-family:inherit;white-space:nowrap;cursor:pointer;letter-spacing:-.01em;
+    border:1px solid var(--line);background:rgba(255,253,249,.82);color:var(--ink-2);
+    backdrop-filter:blur(10px);box-shadow:0 8px 20px -16px rgba(30,42,74,.8);transition:transform .15s ease,background .15s ease,color .15s ease;
+  }
+  .tb-bgm svg{width:15px;height:15px;flex:none}
+  .tb-bgm .ic-off{display:none}
+  .tb-bgm.on{color:var(--navy);border-color:rgba(216,183,138,.85);background:linear-gradient(180deg,rgba(255,252,246,.95),rgba(247,236,216,.92))}
+  .tb-bgm.on svg{color:var(--gold)}
+  .tb-bgm.on .ic-off{display:none}
+  .tb-bgm:not(.on) .ic-on{display:none}
+  .tb-bgm:not(.on) .ic-off{display:inline}
+  .tb-bgm .eq{display:none;align-items:flex-end;gap:1.5px;height:11px;margin-left:1px}
+  .tb-bgm .eq i{display:block;width:2px;height:4px;border-radius:1px;background:var(--gold);animation:eqb 1.1s ease-in-out infinite}
+  .tb-bgm .eq i:nth-child(2){animation-delay:.18s}
+  .tb-bgm .eq i:nth-child(3){animation-delay:.36s}
+  .tb-bgm.on .eq{display:inline-flex}
+  @keyframes eqb{0%,100%{height:3px}50%{height:10px}}
   /* 공식 브랜드관 상단 버튼 (네이버 브랜드 커넥트 공식 스토어) */
   .tb-hall{
     display:inline-flex;align-items:center;justify-content:center;gap:5px;height:42px;padding:0 12px;border-radius:11px;
@@ -278,6 +298,30 @@
   .vm-fallback img{max-width:100%;max-height:76%;border-radius:14px;box-shadow:0 14px 30px -18px rgba(30,42,74,.7)}
   .vm-fallback p{margin:0;font-size:12.5px;color:var(--ink-2);font-weight:600}
   .vm-badge{position:absolute;left:12px;top:12px;padding:5px 10px;border-radius:999px;background:rgba(30,42,74,.88);color:#F7E9CE;font-size:12px;font-weight:800;letter-spacing:.06em;border:1px solid rgba(216,183,138,.7);pointer-events:none}
+  /* [3D 모델 / 실착장 사진] 전환 */
+  .vm-mode{position:absolute;right:10px;top:10px;z-index:6;display:flex;gap:3px;padding:3px;border-radius:11px;
+    background:rgba(255,253,249,.94);border:1px solid var(--line);backdrop-filter:blur(8px);box-shadow:0 8px 20px -16px rgba(30,42,74,.9)}
+  .vm-mode[hidden]{display:none}
+  .vm-mode button{height:32px;padding:0 11px;border-radius:8px;border:0;background:transparent;color:var(--navy);
+    font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap;letter-spacing:-.01em}
+  .vm-mode button[aria-pressed="true"]{background:linear-gradient(180deg,#28375A,#1B2742);color:#F7E9CE;box-shadow:inset 0 0 0 1px rgba(216,183,138,.55)}
+  .vm-mode button:disabled{opacity:.38;cursor:default}
+  .vm-mode button:active:not(:disabled){transform:scale(.96)}
+  .vm-photo{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(90% 80% at 50% 30%,#FFFDF8 0%,#F1E8D8 65%,#E2D5BF 100%)}
+  .vm-photo[hidden]{display:none}
+  .vm-photo img{width:100%;height:100%;object-fit:contain;display:block;padding:14px 10px 56px}
+  .vm-stage.photo .vm-hint,.vm-stage.photo .vm-ctrl,.vm-stage.photo .vm-badge{display:none}
+  .vm-stage.photo .vm-mode{box-shadow:0 10px 24px -14px rgba(30,42,74,.9)}
+  .vm-credit{position:absolute;left:10px;bottom:10px;z-index:4;font-size:10px;line-height:1.3;color:#7A6448;background:rgba(255,253,249,.78);
+    border:1px solid rgba(184,134,75,.28);border-radius:8px;padding:3px 7px;pointer-events:none;letter-spacing:-.01em}
+  .vm-stage.photo .vm-credit{opacity:0}
+  @media (max-width:520px){
+    .vm-mode{right:8px;top:8px}
+    .vm-mode button{height:30px;padding:0 9px;font-size:11.5px}
+    .vm-badge{left:8px;top:8px;font-size:11px;padding:4px 8px}
+    .vm-photo img{padding:10px 6px 14px}
+    .vm-credit{display:none}
+  }
   .vm-hint{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(255,253,249,.94);border:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--navy);white-space:nowrap;pointer-events:none;transition:opacity .5s ease}
   .vm-hint.off{opacity:0}
   .vm-ctrl{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:8px;padding:0 10px}
@@ -309,6 +353,7 @@
   @media (max-width:600px){
     .tb-back .tb-lbl{display:none}
     .tb-guide span{display:none}
+    .tb-bgm .tb-lbl{display:none}
     .topbar{gap:6px;padding-left:8px;padding-right:8px}
   }
   @media (max-width:520px){
@@ -323,6 +368,9 @@
     .tb-back{font-size:12px;padding:0 9px 0 7px;height:40px}
     .tb-guide{font-size:11.5px;padding:0 9px;height:40px}
     .tb-guide span{display:none}
+    .tb-bgm{height:40px;padding:0 9px;font-size:11.5px;gap:4px}
+    .tb-bgm svg{width:14px;height:14px}
+    .tb-bgm .eq{display:none!important}
     .tb-hall{height:40px;padding:0 9px;font-size:11.5px;gap:4px}
     .tb-hall svg{width:13px;height:13px}
     .info h3{font-size:15.5px}
@@ -356,6 +404,12 @@
     <button type="button" class="tb-hall" id="hallBtn" aria-label="공식 브랜드관 열기" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 5.6 4h12.8L20 9.5"/><path d="M4 9.5h16v1.8a2.2 2.2 0 0 1-4.4 0 2.2 2.2 0 0 1-4.4 0 2.2 2.2 0 0 1-4.4 0H4z"/><path d="M5.5 13.5V20h13v-6.5"/></svg>
       <span>공식 브랜드관</span>
+    </button>
+    <button type="button" class="tb-bgm on" id="bgmBtn" aria-label="배경음악 끄기" aria-pressed="true" title="배경음악 켜기/끄기">
+      <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.2L12 18.6V5.4L7.2 9.5H4z"/><path d="M15.5 9.1a4.2 4.2 0 0 1 0 5.8"/><path d="M18.2 6.6a7.7 7.7 0 0 1 0 10.8"/></svg>
+      <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.2L12 18.6V5.4L7.2 9.5H4z"/><path d="m16.2 9.6 4.8 4.8"/><path d="m21 9.6-4.8 4.8"/></svg>
+      <span class="tb-lbl">BGM</span>
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
     </button>
     <button type="button" class="tb-guide" id="guideBtn" aria-label="구매 링크 안내">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v5.2"/><path d="M12 7.9v.2"/></svg>
@@ -407,8 +461,14 @@
     <div class="vm-wrap">
       <div class="vm-stage" id="vmStage">
         <canvas id="vc" aria-label="360도로 돌려볼 수 있는 3D 착장 뷰어"></canvas>
+        <div class="vm-photo" id="vPhoto" hidden><img id="vPhotoImg" alt="실착장 사진"></div>
         <div class="vm-fallback" id="vFallback" hidden><img id="vFallbackImg" alt="착장 사진"><p>이 기기에서는 360° 3D를 열 수 없어 사진으로 보여드려요.</p></div>
         <span class="vm-badge">360°</span>
+        <div class="vm-mode" id="vMode" role="group" aria-label="보기 방식 전환">
+          <button type="button" id="vMode3d" aria-pressed="true">3D 모델</button>
+          <button type="button" id="vModePhoto" aria-pressed="false">실착장 사진</button>
+        </div>
+        <span class="vm-credit">3D 의류 모델: Mint.gg 무료 CC0 라이브러리</span>
         <div class="vm-hint" id="vHint">드래그해서 360°로 돌려보세요</div>
         <div class="vm-ctrl">
           <button type="button" id="vLeft" aria-label="왼쪽으로 돌리기">↺</button>
@@ -447,9 +507,11 @@
   </div>
 </div>
 
+<audio id="bgm" src="assets/bgm.mp3?v=1220" loop preload="auto" playsinline aria-hidden="true"></audio>
 <script src="assets/three.min.js"></script>
+<script src="assets/GLTFLoader.js?v=1220"></script>
 <script src="assets/catalog.js"></script>
 <script src="assets/brandhall.js"></script>
-<script src="assets/showroom.js"></script>
+<script src="assets/showroom.js?v=1220"></script>
 </body>
 </html>

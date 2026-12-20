@@ -1,0 +1,35 @@
+영앤클래식 3D 쇼룸 — 3D 의류 모델 라이선스 고지
+========================================================
+
+showroom/models/*.glb 는 아래 Mint.gg 무료 3D 모델 라이브러리의 모델을 내려받아
+웹 배포용으로 경량화(텍스처 1024px JPEG 재인코딩, 인덱스 uint16)한 것입니다.
+
+라이선스: CC0 1.0 Universal (퍼블릭 도메인) — 출처 표기 불필요, 상업적 이용·수정·재배포 가능.
+  https://creativecommons.org/publicdomain/zero/1.0/
+  https://mint.gg/free-3d-clothing-models
+
+파일 목록 (파일명 — 원본 모델명 — 원본 페이지):
+  trench.glb         Tan Trench Coat              https://mint.gg/free-3d-models/tan-trench-coat
+  coat.glb           Long Black Overcoat          https://mint.gg/free-3d-models/long-black-overcoat
+  blazer-navy.glb    Navy Wool Suit Jacket        https://mint.gg/free-3d-models/navy-wool-suit-jacket
+  blazer-women.glb   Women's Blazer               https://mint.gg/free-3d-models/womens-blazer
+  parka.glb          Fur Hooded Parka             https://mint.gg/free-3d-models/fur-hooded-parka
+  bomber.glb         Leather Bomber Jacket        https://mint.gg/free-3d-models/leather-bomber-jacket
+  knit.glb           Knit Wool Sweater            https://mint.gg/free-3d-models/knit-wool-sweater
+  turtleneck.glb     Black Turtleneck Sweater     https://mint.gg/free-3d-models/black-turtleneck-sweater
+  shirt.glb          White Dress Shirt            https://mint.gg/free-3d-models/white-dress-shirt
+  blouse.glb         Women's Blouse               https://mint.gg/free-3d-models/womens-blouse
+  trousers.glb       Men's Formal Trousers        https://mint.gg/free-3d-models/mens-formal-trousers
+  jeans.glb          Black Skinny Jeans           https://mint.gg/free-3d-models/black-skinny-jeans
+  skirt.glb          Long Maxi Skirt              https://mint.gg/free-3d-models/long-maxi-skirt
+  ankle-boot.glb     Black Ankle Boot             https://mint.gg/free-3d-models/black-ankle-boot
+  loafer.glb         Brown Leather Loafer         https://mint.gg/free-3d-models/brown-leather-loafer
+  oxford.glb         Black Leather Oxford Shoe    https://mint.gg/free-3d-models/black-leather-oxford-shoe
+  pump.glb           Black High Heel Shoe         https://mint.gg/free-3d-models/black-high-heel-shoe
+  sneaker.glb        White Leather Sneaker        https://mint.gg/free-3d-models/white-leather-sneaker
+  handbag.glb        Black Leather Handbag        https://mint.gg/free-3d-models/black-leather-handbag
+  messenger.glb      Leather Messenger Bag        https://mint.gg/free-3d-models/leather-messenger-bag
+  crossbody.glb      Small Crossbody Bag          https://mint.gg/free-3d-models/small-crossbody-bag
+  scarf.glb          Red Knit Wool Scarf          https://mint.gg/free-3d-models/red-knit-wool-scarf
+
+GLTFLoader.js — three.js r155 GLTFLoader (MIT License, https://github.com/mrdoob/three.js)
