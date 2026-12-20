@@ -15,6 +15,8 @@
   var HALL = window.YC_BRAND_HALL || [];
   var BRAND_NOTE = window.YC_BRAND_NOTE || '이 페이지의 쇼핑 링크는 네이버 브랜드 커넥트 활동의 일환으로, 구매 시 수수료를 받을 수 있습니다.';
   var BRAND_SHORT = { spao: '스파오', sakpiens: '삭피엔스', decathlon: '데카트론', fittingnam: '피팅남' };
+  /* 브랜드 명패·행거 카드에 쓰는 짧은 소개 (내부 수수료율은 방문자에게 노출하지 않습니다) */
+  var BRAND_TAG = { spao: '베이직 캐주얼', sakpiens: '무압박 양말·소품', decathlon: '스포츠·방한 이너', fittingnam: '밴딩·빅사이즈 팬츠' };
   var bootEl = doc.getElementById('boot');
   var noglEl = doc.getElementById('nogl');
   var canvas = doc.getElementById('c');
@@ -444,7 +446,7 @@
     g.fillText('대표 상품 ' + b.products.length + '개', Wc / 2, 330);
     g.fillStyle = '#5B6272';
     g.font = '600 26px "Noto Sans KR", sans-serif';
-    g.fillText('수수료 ' + b.rateLabel, Wc / 2, 380);
+    g.fillText(BRAND_TAG[b.id] || '공식 브랜드 스토어', Wc / 2, 380);
     g.strokeStyle = 'rgba(184,134,75,.45)'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(80, 418); g.lineTo(Wc - 80, 418); g.stroke();
     g.fillStyle = '#1E2A4A';
@@ -714,7 +716,8 @@
       if (k === 'padding') return 'parka';
       if (k === 'cardigan') return 'knit';
       if (k === 'blazer') return g === 'f' ? 'blazer-women' : 'blazer-navy';
-      if (k === 'jacket' || k === 'trackjacket') return 'bomber';
+      if (k === 'jacket' || k === 'trackjacket' || k === 'blouson' || k === 'varsity' || k === 'bomber') return 'bomber';
+      if (k === 'sweatshirt' || k === 'hoodie') return 'knit';
       return null;
     }
     if (c === 'top') {
@@ -1681,7 +1684,7 @@
     var xs = [-1.65, -0.55, 0.55, 1.65];
     HALL.slice(0, 4).forEach(function (b, i) {
       var x = xs[i];
-      g.add(box(1.02, 0.26, 0.03, std({ map: boothCanvasTex(function () { return brandPlateCanvas(b.name, '수수료 ' + b.rateLabel); }), roughness: 0.55 }), x, 2.34, 0.64));
+      g.add(box(1.02, 0.26, 0.03, std({ map: boothCanvasTex(function () { return brandPlateCanvas(b.name, BRAND_TAG[b.id] || '공식 브랜드 스토어'); }), roughness: 0.55 }), x, 2.34, 0.64));
       var rail = cyl(0.015, 0.015, 0.94, 8, M.brass, x, 1.98, 0.45);
       rail.rotation.z = Math.PI / 2;
       g.add(rail);
@@ -1918,23 +1921,27 @@
     glbSceneMannequin(sc, { x: -9.4, z: 1.3, ry: 0.55, parts: [{ key: 'trench', col: '초콜릿 브라운' }, { key: 'skirt', col: '블랙' }, { key: 'ankle-boot', col: '블랙' }] });
     BLOCKS.push({ x1: -9.75, x2: -9.05, z1: 0.95, z2: 1.65 });
 
-    /* ---- 남성 존 (동쪽) ---- */
-    var mRack1 = apparelRack(['m_t1', 'm_t2', 'm_t3', 'm_t11', 'm_t12', 'm_t4', 'm_t5', 'm_t6'], 3.5);
+    /* ---- 01 영·트렌디 존 (동쪽) — ⚡ young 신규 상품·룩북 중심으로 진열 ---- */
+    /* 남성 영·트렌디 아우터 랙 (크롭 블루종·바시티·보머·숏 패딩) */
+    var mRack1 = apparelRack(['m_o15', 'm_o16', 'm_o17', 'm_o18', 'm_o19', 'm_o13', 'm_o14', 'm_tr1'], 3.5);
     mRack1.position.set(8.3, 0, -4.3); sc.add(castOn(mRack1));
     BLOCKS.push({ x1: 6.5, x2: 10.1, z1: -4.62, z2: -3.98 });
-    var mRack2 = apparelRack(['m_t5', 'm_t6', 'm_t10', 'm_t13', 'm_t7', 'm_t9', 'm_t8', 'm_tr2'], 3.5);
+    /* 남성 영·트렌디 니트·셔츠 랙 (하프집업 니트·데일리 셔츠·니트) */
+    var mRack2 = apparelRack(['m_t14', 'm_t9', 'm_t12', 'm_t4', 'm_t5', 'm_tr2', 'm_t13', 'm_t10'], 3.5);
     mRack2.position.set(8.3, 0, -1.0); sc.add(castOn(mRack2));
     BLOCKS.push({ x1: 6.5, x2: 10.1, z1: -1.32, z2: -0.68 });
-    var mRack3 = apparelRack(['m_o4', 'm_o5', 'm_o7', 'm_o11', 'm_o8', 'm_o6', 'm_o3', 'm_o2'], 2.7);
+    /* 여성 영·트렌디 아우터 랙 (숏 블루종·스웻셔츠·숏 트위드·패딩) */
+    var mRack3 = apparelRack(['f_o13', 'f_o14', 'f_o15', 'f_o16', 'f_o17', 'f_o18', 'f_o7', 'f_o8'], 2.7);
     mRack3.position.set(7.8, 0, 2.45);
     sc.add(castOn(mRack3));
     BLOCKS.push({ x1: 6.4, x2: 9.2, z1: 2.13, z2: 2.77 });
-    var mTable = foldTable(['m_b1', 'm_b2', 'm_b3'], 1.7, 0.9);
+    /* 영·트렌디 데님·치노 테이블 */
+    var mTable = foldTable(['m_b11', 'm_b10', 'm_b3'], 1.7, 0.9);
     mTable.position.set(4.5, 0, -6.4);
     sc.add(mTable);
     BLOCKS.push({ x1: 3.6, x2: 5.4, z1: -6.9, z2: -5.9 });
-    /* 영·트렌디 존 — 딥네이비·샴페인 골드 아치 진열대 2개 (동쪽 벽) */
-    ['m-cold-1', 'm-trend-1'].forEach(function (id, i) {
+    /* 영·트렌디 존 — 딥네이비·샴페인 골드 아치 진열대 2개 (동쪽 벽) · ⚡ young 룩북 */
+    ['m-young-3', 'm-young-2'].forEach(function (id, i) {
       var zc = -2.7 + i * 2.6;
       var arch = archDisplay(2.5, 2.15);
       arch.position.set(IX2 - 0.1, 0, zc);
@@ -1959,7 +1966,7 @@
       var g = new T.Group();
       g.add(box(0.36, 0.05, 2.0, M.marbleTop, 0, 0.78, 0));
       g.add(box(0.32, 0.72, 1.9, M.walnut, 0, 0.37, 0));
-      ['m_s1', 'm_s3', 'm_s2', 'm_s6'].forEach(function (id, i) {
+      ['m_s8', 'm_s3', 'm_s4', 'm_s1'].forEach(function (id, i) {
         var card = itemCard(id, 0.34);
         card.position.set(-0.06, 0.99, -0.66 + i * 0.44);
         card.rotation.y = -Math.PI / 2;
@@ -1968,8 +1975,8 @@
       g.position.set(IX2 - 0.22, 0, -6.0);
       sc.add(castOn(g));
     })();
-    /* 남성 마네킹 — 초콜릿 브라운 하프 코트(m_o11) */
-    glbSceneMannequin(sc, { x: 9.4, z: 1.3, ry: -0.55, parts: [{ key: 'coat', col: '초콜릿 브라운' }, { key: 'trousers', col: '네이비' }, { key: 'oxford', col: '블랙' }] });
+    /* 영·트렌디 마네킹 — 블랙 보머 재킷 출근 캐주얼(m-young-8) */
+    glbSceneMannequin(sc, { x: 9.4, z: 1.3, ry: -0.55, parts: [{ key: 'bomber', col: '블랙' }, { key: 'trousers', col: '라이트그레이' }, { key: 'oxford', col: '블랙' }] });
     BLOCKS.push({ x1: 9.05, x2: 9.75, z1: 0.95, z2: 1.65 });
 
     /* ---- 중앙 메인 단상 (시즌 대표 코디 — 초콜릿 브라운 하프코트) ---- */
@@ -2218,11 +2225,11 @@
     { scene: 'street', p: [-0.6, 3.62, 0.4], k: 'YOUNG & CLASSIC', t: '영앤클래식 부티크',
       b: '중년의 격을 아는 옷, 영앤클래식의 럭셔리 3D 쇼룸입니다. 아이보리 대리석 바닥과 버건디 런웨이, 딥네이비·샴페인 골드 아치 진열대 사이로 걸어 들어가 입구 · 01 영·트렌디 · 02 클래식 아우터 · 03 공식 브랜드관을 둘러보세요. 진열된 코디를 클릭하면 360° 뷰어로 돌려볼 수 있습니다.',
       tag: '코디·상품·가격은 영앤클래식 코디북의 실제 데이터입니다.', home: true },
-    { scene: 'street', p: [-2.8, 1.8, 0.3], k: 'WINDOW · WOMEN', t: '겨울 쇼윈도 — 여성',
+    { scene: 'street', p: [-2.8, 2.35, 0.3], k: 'WINDOW · WOMEN', t: '겨울 쇼윈도 — 여성',
       b: '', look: 'f-trend-1' },
-    { scene: 'street', p: [2.8, 1.8, 0.3], k: 'WINDOW · MEN', t: '겨울 쇼윈도 — 남성',
+    { scene: 'street', p: [2.8, 2.35, 0.3], k: 'WINDOW · MEN', t: '겨울 쇼윈도 — 남성',
       b: '', look: 'm-cold-1' },
-    { scene: 'street', p: [0, 1.5, 0.55], k: 'ENTRANCE', t: '문을 열고 들어가기',
+    { scene: 'street', p: [0, 1.1, 0.55], k: 'ENTRANCE', t: '문을 열고 들어가기',
       b: '황동 손잡이를 잡고 안으로 들어갑니다. 입구 로비에서 시즌 룩북을 먼저 볼 수 있어요.',
       go: 'entry', goLabel: '부티크 안으로 →' },
 
@@ -2253,23 +2260,23 @@
     { scene: 'inside', p: [-9.4, 1.35, 1.3], k: 'FITTING', t: '여성 마네킹', b: '', item: 'f_o10',
       note: '초콜릿 브라운 벨티드 하프 코트. 벨트는 꽉 조이지 말고 살짝 묶어 허리선만 잡아 주세요. 크림 슬랙스로 아래를 밝게 두면 코트가 무겁지 않아 보입니다.' },
 
-    /* ---------- 남성 존 ---------- */
-    { scene: 'inside', p: [8.3, 1.55, -3.95], k: 'MEN · SHIRT', t: '남성 셔츠 · 니트 랙', b: '', item: 'm_t2',
-      note: '화이트 코튼 셔츠. 세미정장의 기본입니다. 블레이저 안에 받칠 때는 목이 편한 것을 고르고, 소매는 손목뼈가 살짝 보이게 두세요.' },
-    { scene: 'inside', p: [8.3, 1.55, -0.65], k: 'MEN · KNIT', t: '남성 니트 랙', b: '', item: 'm_t5',
-      note: '차콜 케이블 니트. 코트 안에 받치면 겨울 출근이 가장 단정해집니다. 같은 차콜 코트와 붙이면 어두워 보이니 슬랙스는 네이비로 달리하세요.' },
-    { scene: 'inside', p: [6.6, 1.55, 2.15], k: 'MEN · BLAZER', t: '남성 블레이저 · 코트 랙', b: '', item: 'm_o5',
-      note: '네이비 블레이저. 경조사와 출근을 함께 해결하는 기본입니다. 단추는 위에서 두 번째까지만 채우면 편하면서도 단정해 보여요.' },
-    { scene: 'inside', p: [10.24, 1.92, -2.7], k: 'YOUNG · ARCH 01', t: '남성 룩북 액자', b: '', look: 'm-cold-1', hsLabel: '영·트렌디 아치 01 · 360°',
-      lead: '동쪽 아치 진열대의 룩북 01.' },
-    { scene: 'inside', p: [10.24, 1.92, -0.1], k: 'YOUNG · ARCH 02', t: '남성 룩북 액자', b: '', look: 'm-trend-1', hsLabel: '영·트렌디 아치 02 · 360°',
-      lead: '동쪽 아치 진열대의 룩북 02.' },
-    { scene: 'inside', p: [4.5, 1.0, -6.35], k: 'MEN · SLACKS', t: '남성 슬랙스 테이블', b: '', item: 'm_b1',
-      note: '네이비 울 슬랙스. 재킷과 코트 어디에나 맞는 하의입니다. 밑단은 신발 위에 살짝 걸치게, 허리선을 올려 입으면 키가 커 보입니다.' },
-    { scene: 'inside', p: [10.0, 0.95, -6.0], k: 'MEN · SHOES', t: '남성 구두 선반', b: '', item: 'm_s3',
-      note: '블랙 더비 슈즈. 세미정장에 가장 무난한 구두입니다. 로퍼와 번갈아 신으면 같은 코디도 분위기가 달라집니다.' },
-    { scene: 'inside', p: [9.4, 1.35, 1.3], k: 'FITTING', t: '남성 마네킹', b: '', item: 'm_o11',
-      note: '초콜릿 브라운 하프 코트. 올겨울 남성 코트의 답입니다. 안에 블랙 터틀넥을 받치고, 슬랙스는 라이트 그레이로 밝게 두면 코트가 무겁지 않습니다.' },
+    /* ---------- 01 영·트렌디 존 (동쪽) ---------- */
+    { scene: 'inside', p: [8.3, 1.55, -3.95], k: 'YOUNG · OUTER', t: '영·트렌디 아우터 랙', b: '', item: 'm_o15',
+      note: '차콜 크롭 블루종. 짧은 기장으로 다리선이 길어 보여요. 안에 하프집업 니트를 받치고 중청 와이드 데님으로 내려오면 한층 젊어 보입니다(m-young-1).' },
+    { scene: 'inside', p: [8.3, 1.55, -0.65], k: 'YOUNG · KNIT', t: '영·트렌디 니트 랙', b: '', item: 'm_t14',
+      note: '오트밀 카라 하프집업 니트. 목을 잠그지 않아 편하고, 안에 화이트 티셔츠를 살짝 보이면 캐주얼해 보여요. 청바지·슬랙스 어디에나 어울립니다.' },
+    { scene: 'inside', p: [6.6, 1.55, 2.15], k: 'YOUNG · OUTER', t: '영·트렌디 아우터 랙', b: '', item: 'f_o17',
+      note: '그레이 스웻셔츠. 부드러운 프렌치테리 소재로 편하게 입기 좋아요. 스트라이프 셔츠를 안에 레이어드하고 차콜 슬랙스로 마무리하면 깔끔한 캐주얼이 됩니다(f-young-3).' },
+    { scene: 'inside', p: [10.24, 1.92, -2.7], k: 'YOUNG · ARCH 01', t: '영·트렌디 룩북 액자', b: '', look: 'm-young-3', hsLabel: '영·트렌디 아치 01 · 360°',
+      lead: '동쪽 아치 진열대의 ⚡ 영·트렌디 룩북 01.' },
+    { scene: 'inside', p: [10.24, 1.92, -0.1], k: 'YOUNG · ARCH 02', t: '영·트렌디 룩북 액자', b: '', look: 'm-young-2', hsLabel: '영·트렌디 아치 02 · 360°',
+      lead: '동쪽 아치 진열대의 ⚡ 영·트렌디 룩북 02.' },
+    { scene: 'inside', p: [4.5, 1.0, -6.35], k: 'YOUNG · DENIM', t: '영·트렌디 데님 테이블', b: '', item: 'm_b11',
+      note: '중청 와이드 데님. 일자로 떨어지는 핏이라 블루종·바시티 재킷과 잘 어울립니다. 밑단은 스니커즈 위에 살짝 걸치게 두세요.' },
+    { scene: 'inside', p: [10.0, 0.95, -6.0], k: 'YOUNG · SHOES', t: '영·트렌디 스니커즈 선반', b: '', item: 'm_s8',
+      note: '그레이 레트로 러닝 스니커즈. 데님·조거 어디에나 맞는 데일리 스니커즈입니다. 양말은 톤을 맞춰 어수선해 보이지 않게 하세요.' },
+    { scene: 'inside', p: [9.4, 1.35, 1.3], k: 'YOUNG · FITTING', t: '영·트렌디 마네킹', b: '', look: 'm-young-8', hsLabel: '블랙 보머 재킷 출근 캐주얼 · 360°',
+      lead: '동쪽 영·트렌디 존 마네킹의 ⚡ 코디입니다.' },
 
     /* ---------- 아우터 쇼케이스 ---------- */
     { scene: 'inside', p: [-2.35, 1.85, -7.5], k: 'SHOWCASE 01', t: '백라이트 니치', b: '', item: 'm_o6',
@@ -2462,7 +2469,8 @@
   }
 
   var WALK = {
-    street: { x1: -9.2, x2: 9.2, z1: 0.85, z2: 8.8 },
+    /* 거리 시작 카메라(데스크톱 z=13.0 · 모바일 z=15.4)를 포함해 첫 화면부터 앞으로 걸어 들어올 수 있게 z2=16.5 */
+    street: { x1: -9.2, x2: 9.2, z1: 0.85, z2: 16.5 },
     inside: { x1: -10.1, x2: 10.1, z1: -7.4, z2: 7.2 }
   };
   var BLOCK = { street: [], inside: BLOCKS };
@@ -2499,6 +2507,13 @@
     hsLayer.appendChild(el);
     hsEls.push({ el: el, def: def });
   });
+  /* 라벨 크기가 바뀌면(폰트 로딩·문구 변경) 다시 배치 */
+  if (window.ResizeObserver) {
+    try {
+      var hsRO = new ResizeObserver(function () { markDirty(); });
+      for (var hri = 0; hri < hsEls.length; hri++) hsRO.observe(hsEls[hri].el);
+    } catch (e) { }
+  }
 
   var infoEl = doc.getElementById('info');
   var infoK = doc.getElementById('infoK'), infoT = doc.getElementById('infoT'),
@@ -2521,13 +2536,13 @@
     if (def.nv) {
       var a = doc.createElement('a');
       a.className = 'p'; a.href = def.nv; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      a.textContent = '네이버에서 보기';
+      a.textContent = def.nvLabel || '네이버에서 보기';
       infoR.appendChild(a);
     }
     if (def.cp) {
       var b = doc.createElement('a');
       b.className = 'c'; b.href = def.cp; b.target = '_blank'; b.rel = 'noopener noreferrer';
-      b.textContent = '쿠팡에서 보기';
+      b.textContent = def.cpLabel || '쿠팡에서 보기';
       infoR.appendChild(b);
     }
     if (def.go) {
@@ -2590,7 +2605,7 @@
           '<b>' + won(p.price) + '</b>' +
           (p.was > p.price ? '<del>' + won(p.was) + '</del>' : '') +
         '</p>' +
-        '<p class="bp-meta"><span aria-hidden="true">★</span> ' + escHtml(p.rating) + ' · 리뷰 ' + escHtml(p.reviews) + ' · 수수료 ' + escHtml(p.rate) + '</p>' +
+        '<p class="bp-meta"><span aria-hidden="true">★</span> ' + escHtml(p.rating) + ' · 리뷰 ' + escHtml(p.reviews) + '</p>' +
         '<div class="bp-btns">' +
           '<a class="bp-go" href="' + escHtml(p.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escHtml(p.name) + ' 네이버 공식몰에서 보기">네이버 공식몰에서 보기 <span aria-hidden="true">↗</span></a>' +
         '</div>' +
@@ -2606,7 +2621,6 @@
           '<h2 id="bph-' + escHtml(b.id) + '">' + escHtml(b.name) + '</h2>' +
           '<p class="bp-bstyle">' + escHtml(b.style) + '</p>' +
         '</div>' +
-        '<span class="bp-rate">수수료 ' + escHtml(b.rateLabel) + '</span>' +
       '</div>' +
       '<p class="bp-point">' + escHtml(b.point) + '</p>' +
       '<div class="bp-prods">' + b.products.map(function (p) { return brandProdHTML(b, p); }).join('') + '</div>' +
@@ -2629,7 +2643,7 @@
       '</section>' +
       '<p class="bp-note">' + escHtml(BRAND_NOTE) + '</p>' +
       HALL.map(brandCardHTML).join('') +
-      '<p class="bp-foot">표시된 가격은 2026.12.19 기준 네이버 할인가이며, 실제 판매가·재고·배송비는 이동한 네이버 페이지에서 확인해 주세요. 수수료율은 판매자 설정에 따라 바뀔 수 있어요. 코디북 상단의 「브랜드관」 탭에서도 같은 상품을 보실 수 있습니다.</p>';
+      '<p class="bp-foot">표시된 가격은 2026.12.19 기준 네이버 할인가이며, 실제 판매가·재고·배송비는 이동한 네이버 페이지에서 확인해 주세요. 코디북 상단의 「브랜드관」 탭에서도 같은 상품을 보실 수 있습니다.</p>';
     bpBody.setAttribute('data-done', '1');
     var bb = doc.getElementById('bpBooth');
     if (bb) bb.addEventListener('click', function () {
@@ -3121,33 +3135,52 @@
   function placeHotspots() {
     camera.updateMatrixWorld(true);
     camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+    var narrow = W < 600, pad = 6;
     var cand = [];
     for (var i = 0; i < hsEls.length; i++) {
       var o = hsEls[i], el = o.el;
       if (o.def.scene !== cur) { if (el.style.display !== 'none') el.style.display = 'none'; continue; }
+      /* 라벨의 실제 너비·높이를 재어 둡니다(잘림 방지·겹침 판정에 사용) */
+      if (el.style.display !== 'none') {
+        var wNow = el.offsetWidth, hNow = el.offsetHeight;
+        if (wNow) el._w = wNow;
+        if (hNow) el._h = hNow;
+      } else if (!el._w) {
+        el.style.visibility = 'hidden'; el.style.display = '';
+        el._w = el.offsetWidth || 110; el._h = el.offsetHeight || 30;
+        el.style.display = 'none'; el.style.visibility = '';
+      }
       tmpV.fromArray(o.def.p);
       var dist = tmpW.copy(tmpV).sub(pos).length();
       tmpV.project(camera);
       var maxD = (cur === 'street') ? 18 : 9.5;
-      if (tmpV.z > 1 || tmpV.z < -1 || dist > maxD || Math.abs(tmpV.x) > (W < 600 ? 0.72 : 0.88) || Math.abs(tmpV.y) > 0.9) {
+      if (tmpV.z > 1 || tmpV.z < -1 || dist > maxD || Math.abs(tmpV.x) > (narrow ? 0.72 : 0.88) || Math.abs(tmpV.y) > 0.9) {
         if (el.style.display !== 'none') el.style.display = 'none';
         continue;
       }
-      cand.push({ el: el, def: o.def, dist: dist, x: (tmpV.x * 0.5 + 0.5) * W, y: (-tmpV.y * 0.5 + 0.5) * H });
+      var sx = (tmpV.x * 0.5 + 0.5) * W, sy = (-tmpV.y * 0.5 + 0.5) * H;
+      var lw = Math.min(el._w || 110, W - pad * 2), lh = el._h || 30;
+      /* 모바일 등 좁은 화면에서 라벨이 화면 밖으로 잘리지 않도록 좌우 여백 안으로 붙입니다(여유분 포함) */
+      var half = lw / 2 + 6;
+      if (sx < half + pad) sx = half + pad;
+      if (sx > W - half - pad) sx = W - half - pad;
+      cand.push({ el: el, def: o.def, dist: dist, x: sx, y: sy, w: lw, h: lh });
     }
     cand.sort(function (a, b) { return a.dist - b.dist; });
-    var shown = 0, px = [], py = [];
+    var shown = 0, boxes = [];
     for (var j = 0; j < cand.length; j++) {
       var c = cand[j];
       var keep = c.def.go || c.def.keep || shown < 3;
       if (keep) {
-        for (var k2 = 0; k2 < px.length; k2++) {
-          if (Math.abs(c.x - px[k2]) < (W < 600 ? 112 : 180) && Math.abs(c.y - py[k2]) < 38) { keep = false; break; }
+        for (var k2 = 0; k2 < boxes.length; k2++) {
+          var b = boxes[k2];
+          /* 라벨 실제 크기 기준으로 겹치는지 판정 */
+          if (Math.abs(c.x - b.x) < (c.w + b.w) / 2 + 6 && Math.abs(c.y - b.y) < (c.h + b.h) / 2 + 4) { keep = false; break; }
         }
       }
       if (!keep) { c.el.style.display = 'none'; continue; }
       shown++;
-      px.push(c.x); py.push(c.y);
+      boxes.push(c);
       if (c.el.style.display === 'none') c.el.style.display = '';
       c.el.style.transform = 'translate(-50%,-50%) translate(' + c.x.toFixed(1) + 'px,' + c.y.toFixed(1) + 'px)';
       c.el.style.opacity = c.dist > 7 ? '0.6' : '1';
@@ -3201,8 +3234,9 @@
       openInfo({
         k: 'YOUNG & CLASSIC · 3D SHOWROOM',
         t: '영앤클래식 3D 쇼룸',
-        b: '부티크 앞 거리에서 문을 열고 들어가 입구 · 01 영·트렌디 · 02 클래식 아우터 · 03 공식 브랜드관을 둘러보세요. 화면을 드래그하거나 WASD·조이스틱으로 걸어 다니고, 아래 원클릭 구역 점프 버튼으로 바로 이동할 수 있습니다. 진열된 코디를 클릭하면 360° 뷰어가 열립니다.',
+        b: '부티크 앞 거리에서 문을 열고 들어가 입구 · 01 영·트렌디 · 02 클래식 아우터 · 03 공식 브랜드관을 둘러보세요. 화면을 드래그하거나 WASD·조이스틱으로 걸어 다니고, 아래 원클릭 구역 점프 버튼으로 바로 이동할 수 있습니다. 진열된 코디를 클릭하면 360° 뷰어가 열립니다. 아래 링크는 오늘의 대표 상품 「' + it.n + '」의 네이버·쿠팡 제휴 링크입니다.',
         nv: it.nv, cp: it.cp,
+        nvLabel: it.n + ' 네이버에서 보기', cpLabel: it.n + ' 쿠팡에서 보기',
         tag: AFFIL
       });
     }

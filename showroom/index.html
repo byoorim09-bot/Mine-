@@ -115,6 +115,11 @@
     transition:opacity .6s ease;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis;
   }
   .hint.off{opacity:0}
+  .hint-m{display:none}
+  @media (max-width:700px), (pointer:coarse){
+    .hint-d{display:none}
+    .hint-m{display:inline}
+  }
   .zonebar{
     position:fixed;left:0;right:0;bottom:calc(10px + var(--safe-b));z-index:35;
     display:flex;justify-content:center;padding:0 10px;pointer-events:none;
@@ -170,7 +175,7 @@
   .info .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
   .info a,.info button{
     display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 11px;border-radius:8px;
-    font-size:12px;font-weight:800;text-decoration:none;font-family:inherit;cursor:pointer;
+    font-size:12px;font-weight:800;text-decoration:none;font-family:inherit;cursor:pointer;white-space:nowrap;
     border:1px solid var(--line);background:rgba(30,42,74,.05);color:var(--navy);
   }
   .info a.p{background:linear-gradient(180deg,#C79A50,#B8864B);color:#fff;border-color:transparent}
@@ -417,7 +422,7 @@
     </button>
   </header>
 
-  <div class="hint" id="hint">드래그해 둘러보고, 조이스틱·WASD로 걸어보세요</div>
+  <div class="hint" id="hint"><span class="hint-d">드래그해 둘러보고, 조이스틱·WASD로 걸어보세요</span><span class="hint-m">화면을 드래그해 둘러보고, 조이스틱으로 걸어보세요</span></div>
 
   <aside class="info" id="info" aria-live="polite">
     <button class="x" id="infoX" aria-label="닫기">✕</button>
