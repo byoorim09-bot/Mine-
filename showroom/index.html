@@ -303,7 +303,7 @@
   .vm-fallback img{max-width:100%;max-height:76%;border-radius:14px;box-shadow:0 14px 30px -18px rgba(30,42,74,.7)}
   .vm-fallback p{margin:0;font-size:12.5px;color:var(--ink-2);font-weight:600}
   .vm-badge{position:absolute;left:12px;top:12px;padding:5px 10px;border-radius:999px;background:rgba(30,42,74,.88);color:#F7E9CE;font-size:12px;font-weight:800;letter-spacing:.06em;border:1px solid rgba(216,183,138,.7);pointer-events:none}
-  /* [3D 모델 / 실착장 사진] 전환 */
+  /* [3D 모델 / 상품 사진·착용 연출컷] 전환 */
   .vm-mode{position:absolute;right:10px;top:10px;z-index:6;display:flex;gap:3px;padding:3px;border-radius:11px;
     background:rgba(255,253,249,.94);border:1px solid var(--line);backdrop-filter:blur(8px);box-shadow:0 8px 20px -16px rgba(30,42,74,.9)}
   .vm-mode[hidden]{display:none}
@@ -339,6 +339,8 @@
   .vm-price{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--gold)}
   .vm-price em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--ink-2);margin-left:5px}
   .vm-desc{margin:0;font-size:14px;line-height:1.7;color:#3E4452;word-break:keep-all}
+  .vm-note{margin:10px 0 0;padding:7px 10px;border-radius:8px;background:rgba(30,42,74,.045);font-size:11.5px;line-height:1.5;color:#6B6F7A;word-break:keep-all}
+  .vm-note[hidden]{display:none}
   .vm-comp{margin:10px 0 0;font-size:13px;line-height:1.65;color:var(--ink-2);word-break:keep-all}
   .vm-comp b{color:var(--navy)}
   .vm-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -466,12 +468,12 @@
     <div class="vm-wrap">
       <div class="vm-stage" id="vmStage">
         <canvas id="vc" aria-label="360도로 돌려볼 수 있는 3D 착장 뷰어"></canvas>
-        <div class="vm-photo" id="vPhoto" hidden><img id="vPhotoImg" alt="실착장 사진"></div>
-        <div class="vm-fallback" id="vFallback" hidden><img id="vFallbackImg" alt="착장 사진"><p>이 기기에서는 360° 3D를 열 수 없어 사진으로 보여드려요.</p></div>
+        <div class="vm-photo" id="vPhoto" hidden><img id="vPhotoImg" alt="상품 사진"></div>
+        <div class="vm-fallback" id="vFallback" hidden><img id="vFallbackImg" alt="상품 사진"><p>이 기기에서는 360° 3D를 열 수 없어 사진으로 보여드려요.</p></div>
         <span class="vm-badge">360°</span>
         <div class="vm-mode" id="vMode" role="group" aria-label="보기 방식 전환">
           <button type="button" id="vMode3d" aria-pressed="true">3D 모델</button>
-          <button type="button" id="vModePhoto" aria-pressed="false">실착장 사진</button>
+          <button type="button" id="vModePhoto" aria-pressed="false">상품 사진</button>
         </div>
         <span class="vm-credit">3D 의류 모델: Mint.gg 무료 CC0 라이브러리</span>
         <div class="vm-hint" id="vHint">드래그해서 360°로 돌려보세요</div>
@@ -486,6 +488,7 @@
         <h2 id="vN"></h2>
         <p class="vm-price" id="vP"></p>
         <p class="vm-desc" id="vB"></p>
+        <p class="vm-note" id="vNote">3D 모델은 실제 판매 상품과 소재·디테일이 다를 수 있습니다.</p>
         <p class="vm-comp" id="vC"></p>
         <div class="vm-links" id="vLinks"></div>
         <p class="vm-tag" id="vTag"></p>
@@ -517,6 +520,6 @@
 <script src="assets/GLTFLoader.js?v=1220"></script>
 <script src="assets/catalog.js"></script>
 <script src="assets/brandhall.js"></script>
-<script src="assets/showroom.js?v=1220"></script>
+<script src="assets/showroom.js?v=1221"></script>
 </body>
 </html>

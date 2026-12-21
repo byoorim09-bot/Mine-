@@ -688,6 +688,11 @@
     'blazer-women': { f: 'blazer-women.glb',  cls: 'outer',  wear: [0.78, 1.50], native: ['블랙'] },
     parka:          { f: 'parka.glb',         cls: 'outer',  wear: [0.62, 1.52], native: ['올리브'] },
     bomber:         { f: 'bomber.glb',        cls: 'outer',  wear: [0.74, 1.50], native: ['브라운'] },
+    puffer:         { f: 'puffer.glb',        cls: 'outer',  wear: [0.74, 1.50], native: [] },
+    cardigan:       { f: 'cardigan.glb',      cls: 'outer',  wear: [0.78, 1.50], native: ['그레이'] },
+    denim:          { f: 'denim.glb',         cls: 'outer',  wear: [0.78, 1.50], native: ['인디고'] },
+    varsity:        { f: 'varsity.glb',       cls: 'outer',  wear: [0.78, 1.50], native: [], ts: 0.74 },
+    hoodie:         { f: 'hoodie.glb',        cls: 'top',    wear: [0.76, 1.50], native: [], ts: 0.82 },
     knit:           { f: 'knit.glb',          cls: 'top',    wear: [0.80, 1.50], native: ['오트밀', '크림', '아이보리'] },
     turtleneck:     { f: 'turtleneck.glb',    cls: 'top',    wear: [0.80, 1.51], native: ['블랙'] },
     shirt:          { f: 'shirt.glb',         cls: 'top',    wear: [0.82, 1.50], native: ['화이트', '아이보리'] },
@@ -711,17 +716,26 @@
     if (!it || !it.k) return null;
     var k = it.k, c = it.c, g = it.g, col = it.col || '', n = it.n || '';
     if (c === 'outer') {
-      if (k === 'coat') return (g === 'f' || col === '카멜' || col === '베이지' || col === '오트밀' || col === '크림') ? 'trench' : 'coat';
+      /* 울·핸드메이드 코트는 벨트 없는 더블브레스트 롱 오버코트(coat.glb) — 벨티드 코트만 트렌치(벨트) 근사 */
+      if (k === 'coat') return /벨티드/.test(n) ? 'trench' : 'coat';
       if (k === 'trench') return 'trench';
-      if (k === 'padding') return 'parka';
-      if (k === 'cardigan') return 'knit';
+      if (k === 'padding') return 'puffer';
+      if (k === 'cardigan') return 'cardigan';
       if (k === 'blazer') return g === 'f' ? 'blazer-women' : 'blazer-navy';
-      if (k === 'jacket' || k === 'trackjacket' || k === 'blouson' || k === 'varsity' || k === 'bomber') return 'bomber';
-      if (k === 'sweatshirt' || k === 'hoodie') return 'knit';
+      if (k === 'varsity') return 'varsity';
+      if (k === 'jacket') {
+        if (/데님|트러커/.test(n)) return 'denim';
+        if (/퀄팅|퀼팅/.test(n)) return 'puffer';
+        /* 필드 재킷·에코퍼·무스탕은 맞는 모델이 없어 보머로 근사(사진 탭 기본) */
+        return 'bomber';
+      }
+      if (k === 'trackjacket' || k === 'blouson' || k === 'bomber') return 'bomber';
+      if (k === 'sweatshirt' || k === 'hoodie') return 'hoodie';
       return null;
     }
     if (c === 'top') {
-      if (k === 'knit' || k === 'sweatshirt' || k === 'hoodie') return 'knit';
+      if (k === 'sweatshirt' || k === 'hoodie') return 'hoodie';
+      if (k === 'knit') return 'knit';
       if (k === 'turtleneck') return 'turtleneck';
       if (k === 'blouse') return 'blouse';
       if (k === 'shirt' || k === 'polo' || k === 'tee') return 'shirt';
@@ -795,6 +809,36 @@
     if (!key) return { parts: [], hasOuter: false };
     var d = GLB_MODELS[key];
     return { parts: [{ key: key, tint: glbTintFor(key, it.col) }], hasOuter: d.cls === 'outer' };
+  }
+  /* 장면 마네킹용 — 실제 진열 상품 id 하나를 GLB 부위(key·col)로 */
+  function glbPartOfItem(id) { var it = item(id); return { key: glbKeyForItem(it), col: it.col }; }
+
+  /* 3D 모델이 상품과 명확히 달라 '사진' 탭을 기본으로 여는 항목 (3D 탭은 눌러서 그대로 볼 수 있음)
+     · 하프 코트 ↔ 롱 오버코트/트렌치 · 필드/트랙 재킷 · 에코퍼/무스탕 · 퀼팅 숏 재킷
+     · 폴로/헨리넥/티셔츠 ↔ 드레스 셔츠 · 조거/트레이닝 팬츠 ↔ 슬랙스 · 발레 플랫 ↔ 펌프스 · 실크 스카프 ↔ 니트 목도리 */
+  var GLB_PHOTO_FIRST = {
+    m_o11: 1, f_o10: 1,
+    m_o10: 1, m_tr1: 1, f_tr1: 1,
+    m_o13: 1, f_o12: 1,
+    m_o14: 1, f_o16: 1,
+    m_t7: 1, m_t8: 1, m_t9: 1, f_t7: 1,
+    m_tr3: 1, f_tr3: 1,
+    f_s6: 1,
+    f_a3: 1
+  };
+  function glbPrefersPhoto(def) {
+    if (!def) return false;
+    if (def.item) return !!GLB_PHOTO_FIRST[def.item];
+    if (def.look) {
+      var l = look(def.look), ids = l.items || [], mainId = null;
+      for (var i = 0; i < ids.length; i++) {
+        var it = item(ids[i]);
+        if (it.c === 'outer') { mainId = ids[i]; break; }
+        if (!mainId && it.c === 'top') mainId = ids[i];
+      }
+      return !!GLB_PHOTO_FIRST[mainId];
+    }
+    return false;
   }
 
   var gltfLoader = (T.GLTFLoader ? new T.GLTFLoader() : null);
@@ -886,7 +930,8 @@
           var lo = c.stats ? c.stats.lo : 0.25, hi = c.stats ? c.stats.hi : 0.85, rng = Math.max(0.08, hi - lo);
           var tr = (tint >> 16 & 255) / 255, tg = (tint >> 8 & 255) / 255, tb = (tint & 255) / 255;
           var mx = Math.max(tr, tg, tb, 0.001), cap = 1 / mx;
-          var baseS = 0.56, amp = 0.62;
+          var tDef = GLB_MODELS[key] || {};
+          var baseS = tDef.ts != null ? tDef.ts : 0.56, amp = 0.62;
           for (var i = 0; i < d.length; i += 4) {
             var lum = (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
             var s = baseS + amp * Math.max(0, Math.min(1, (lum - lo) / rng));
@@ -1855,10 +1900,10 @@
       sc.add(al);
     });
 
-    /* 아우터 존 마네킹 2기 (니치 앞) — 실제 CC0 GLB 의류 모델 */
-    glbSceneMannequin(sc, { x: -1.45, z: -5.5, parts: [{ key: 'trench', col: '카멜' }, { key: 'trousers', col: '차콜' }, { key: 'oxford', col: '블랙' }] });
+    /* 아우터 존 마네킹 2기 (니치 앞) — 실제 진열 상품 m_o6 카멜 울 코트 · m_o9 블랙 경량 패딩 */
+    glbSceneMannequin(sc, { x: -1.45, z: -5.5, parts: [glbPartOfItem('m_o6'), { key: 'trousers', col: '차콜' }, { key: 'oxford', col: '블랙' }] });
     BLOCKS.push({ x1: -1.8, x2: -1.1, z1: -5.85, z2: -5.15 });
-    glbSceneMannequin(sc, { x: 1.45, z: -5.5, parts: [{ key: 'coat', col: '네이비' }, { key: 'trousers', col: '라이트그레이' }, { key: 'oxford', col: '블랙' }] });
+    glbSceneMannequin(sc, { x: 1.45, z: -5.5, parts: [glbPartOfItem('m_o9'), { key: 'trousers', col: '라이트그레이' }, { key: 'oxford', col: '블랙' }] });
     BLOCKS.push({ x1: 1.1, x2: 1.8, z1: -5.85, z2: -5.15 });
 
     /* ---- 여성 존 (서쪽) ---- */
@@ -1917,8 +1962,8 @@
       g.position.set(IX1 + 0.22, 0, -6.0);
       sc.add(castOn(g));
     })();
-    /* 여성 마네킹 — 초콜릿 브라운 벨티드 코트(f_o10) */
-    glbSceneMannequin(sc, { x: -9.4, z: 1.3, ry: 0.55, parts: [{ key: 'trench', col: '초콜릿 브라운' }, { key: 'skirt', col: '블랙' }, { key: 'ankle-boot', col: '블랙' }] });
+    /* 여성 마네킹 — 초콜릿 브라운 벨티드 하프 코트(f_o10) */
+    glbSceneMannequin(sc, { x: -9.4, z: 1.3, ry: 0.55, parts: [glbPartOfItem('f_o10'), { key: 'skirt', col: '블랙' }, { key: 'ankle-boot', col: '블랙' }] });
     BLOCKS.push({ x1: -9.75, x2: -9.05, z1: 0.95, z2: 1.65 });
 
     /* ---- 01 영·트렌디 존 (동쪽) — ⚡ young 신규 상품·룩북 중심으로 진열 ---- */
@@ -1975,8 +2020,8 @@
       g.position.set(IX2 - 0.22, 0, -6.0);
       sc.add(castOn(g));
     })();
-    /* 영·트렌디 마네킹 — 블랙 보머 재킷 출근 캐주얼(m-young-8) */
-    glbSceneMannequin(sc, { x: 9.4, z: 1.3, ry: -0.55, parts: [{ key: 'bomber', col: '블랙' }, { key: 'trousers', col: '라이트그레이' }, { key: 'oxford', col: '블랙' }] });
+    /* 영·트렌디 마네킹 — 블랙 보머 재킷 출근 캐주얼(m-young-8, m_o19) */
+    glbSceneMannequin(sc, { x: 9.4, z: 1.3, ry: -0.55, parts: [glbPartOfItem('m_o19'), { key: 'trousers', col: '라이트그레이' }, { key: 'oxford', col: '블랙' }] });
     BLOCKS.push({ x1: 9.05, x2: 9.75, z1: 0.95, z2: 1.65 });
 
     /* ---- 중앙 메인 단상 (시즌 대표 코디 — 초콜릿 브라운 하프코트) ---- */
@@ -1990,8 +2035,8 @@
       g.add(cyl(1.1, 1.1, 0.03, 44, M.goldSoft, 0, 0.165, 0));
       g.add(cyl(0.88, 0.92, 0.15, 44, M.marbleTop, 0, 0.25, 0));
       g.add(cyl(0.9, 0.9, 0.025, 44, M.gold, 0, 0.335, 0));
-      /* 시즌 대표 마네킹 — 초콜릿 브라운 오버코트 + 니트·슬랙스·구두 (실제 CC0 GLB) */
-      glbSceneMannequin(g, { x: 0, y: 0.35, z: 0.12, s: 1.14, parts: [{ key: 'coat', col: '초콜릿 브라운' }, { key: 'trousers', col: '라이트그레이' }, { key: 'oxford', col: '블랙' }] });
+      /* 시즌 대표 마네킹 — 시즌 대표 코디(m-trend-1) 아우터 m_o11 초콜릿 브라운 하프 코트 (실제 CC0 GLB) */
+      glbSceneMannequin(g, { x: 0, y: 0.35, z: 0.12, s: 1.14, parts: [glbPartOfItem('m_o11'), { key: 'trousers', col: '라이트그레이' }, { key: 'oxford', col: '블랙' }] });
       /* 뒤쪽 아치 백드롭 + 시즌 룩 사진 */
       var arch = archDisplay(2.3, 1.85);
       arch.position.set(0, 0, -0.72);
@@ -2727,7 +2772,7 @@
   var vAutoBtn = doc.getElementById('vAuto'), vLeftBtn = doc.getElementById('vLeft'), vRightBtn = doc.getElementById('vRight');
   var vmStage = doc.getElementById('vmStage');
   var vModeBox = doc.getElementById('vMode'), vMode3d = doc.getElementById('vMode3d'), vModePhoto = doc.getElementById('vModePhoto');
-  var vPhoto = doc.getElementById('vPhoto'), vPhotoImg = doc.getElementById('vPhotoImg');
+  var vPhoto = doc.getElementById('vPhoto'), vPhotoImg = doc.getElementById('vPhotoImg'), vNote = doc.getElementById('vNote');
   var lastViewerDef = null;
   var vRenderer = null, vScene = null, vCam = null, vSpin = null, vRaf = 0, vAuto = true;
   var vReady = false, vFailed = false, vTarget = 0, vDrag = null, vLastT = 0;
@@ -2735,7 +2780,8 @@
 
   var VM_COL = {
     '카멜': 0xB98A56, '초콜릿 브라운': 0x4A3022, '브라운': 0x5A3A26, '네이비': 0x1E2A4A,
-    '차콜': 0x34363C, '블랙': 0x1E1F24, '아이보리': 0xEFE6D6, '크림': 0xEDE3D0,
+    '차콜': 0x34363C, '블랙': 0x1E1F24, '카키': 0xB2A17D, '연청': 0x9DB6D0, '중청': 0x5B7FA6,
+    '아이보리': 0xEFE6D6, '크림': 0xEDE3D0,
     '베이지': 0xC8B393, '오트밀': 0xC9BBA2, '그레이': 0x8A8D93, '라이트그레이': 0xB9BBC0,
     '버건디': 0x6E2233, '로즈': 0xB76E79, '샴페인': 0xE3CFA6, '올리브': 0x5E6440,
     '인디고': 0x2C3E66, '다크인디고': 0x222C44, '스카이블루': 0x9CB7D4, '화이트': 0xF7F4EC,
@@ -2859,7 +2905,7 @@
   }
 
   /* =====================================================================
-     360° 뷰어 — [3D 모델 / 실착장 사진] 전환 · 실제 CC0 GLB 아웃핏
+     360° 뷰어 — [3D 모델 / 상품 사진·착용 연출컷] 전환 · 실제 CC0 GLB 아웃핏
      ===================================================================== */
   function viewerPhotoSrc(def) {
     var ph = def && def.look ? look(def.look).img : (def && def.item ? item(def.item).img : '');
@@ -2871,6 +2917,7 @@
     if (vPhoto) vPhoto.hidden = !vPhotoMode;
     if (vMode3d) vMode3d.setAttribute('aria-pressed', vPhotoMode ? 'false' : 'true');
     if (vModePhoto) vModePhoto.setAttribute('aria-pressed', vPhotoMode ? 'true' : 'false');
+    if (vNote) vNote.hidden = vPhotoMode;
     if (vPhotoMode && vHint) vHint.classList.add('off');
   }
   function syncViewerMode() {
@@ -2994,9 +3041,11 @@
     vmEl.scrollTop = 0;
     if (vHint) vHint.classList.remove('off');
     if (vAutoBtn) vAutoBtn.setAttribute('aria-pressed', vAuto ? 'true' : 'false');
-    /* 사진 탭 이미지 + 초기 보기 방식(3D 모델 우선, 모델이 없으면 실착장 사진) */
+    /* 사진 탭 라벨(단품=상품 사진, 코디=착용 연출컷) + 초기 보기 방식(3D 모델 우선, 모델이 없거나 어울리지 않으면 사진) */
+    var photoLabel = def.look ? '착용 연출컷' : '상품 사진';
+    if (vModePhoto) vModePhoto.textContent = photoLabel;
     var pSrc = viewerPhotoSrc(def);
-    if (vPhotoImg) { if (pSrc) vPhotoImg.src = pSrc; vPhotoImg.alt = (def.t || '') + ' 실착장 사진'; }
+    if (vPhotoImg) { if (pSrc) vPhotoImg.src = pSrc; vPhotoImg.alt = (def.t ? def.t + ' ' : '') + photoLabel; }
     setViewerMode('3d');
     var ok = initViewer();
     if (ok) {
@@ -3005,7 +3054,7 @@
         vcCanvas.hidden = false;
         if (vFallback) vFallback.hidden = true;
         if (vModeBox) vModeBox.hidden = false;
-        if (!(gltfLoader && viewerHas3D(def))) setViewerMode('photo');
+        if (!(gltfLoader && viewerHas3D(def)) || glbPrefersPhoto(def)) setViewerMode('photo');
         startViewerLoop();
       } catch (e) { ok = false; }
     }
@@ -3064,7 +3113,7 @@
   var vmBack = doc.getElementById('vmodalBack'), vmX = doc.getElementById('vmodalX');
   if (vmBack) vmBack.addEventListener('click', function () { closeViewer(); });
   if (vmX) vmX.addEventListener('click', function () { closeViewer(); });
-  /* [3D 모델 / 실착장 사진] 전환 */
+  /* [3D 모델 / 상품 사진·착용 연출컷] 전환 */
   if (vMode3d) vMode3d.addEventListener('click', function () {
     if (vMode3d.disabled) return;
     setViewerMode('3d');
