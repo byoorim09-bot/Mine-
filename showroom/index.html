@@ -214,7 +214,7 @@
   .bpanel{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#FAF8F5 0%,#F2ECE1 100%);
     color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   .bpanel[hidden]{display:none}
-  .bpanel-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;
+  .bpanel-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;
     padding:calc(8px + env(safe-area-inset-top,0px)) 12px 10px;
     background:rgba(250,248,245,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
   .bp-back{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:44px;padding:0 12px 0 8px;border-radius:11px;
@@ -324,7 +324,10 @@
     .vm-mode{right:8px;top:8px}
     .vm-mode button{height:30px;padding:0 9px;font-size:11.5px}
     .vm-badge{left:8px;top:8px;font-size:11px;padding:4px 8px}
-    .vm-photo img{padding:10px 6px 14px}
+    /* 모바일 360° 뷰어 — 스테이지를 5:4로 줄여, 첫 화면에서도 하단 제휴 고지까지 여백과 함께 들어오게 */
+    .vm-wrap{padding:10px 12px calc(34px + var(--safe-b));gap:10px}
+    .vm-stage{aspect-ratio:5/4;min-height:0;border-radius:16px}
+    .vm-photo img{padding:8px 6px 8px}
     .vm-credit{display:none}
   }
   .vm-hint{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(255,253,249,.94);border:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--navy);white-space:nowrap;pointer-events:none;transition:opacity .5s ease}
@@ -355,6 +358,17 @@
   }
   @media (max-width:430px){
     .vm-info h2{font-size:19px}
+  }
+  /* 모바일 360° 뷰어 정보 카드 여백·간격 압축 — 기본 .vm-info 규칙 뒤에 둬야 적용됨 */
+  @media (max-width:520px){
+    .vm-info{padding:14px 15px 13px;border-radius:18px}
+    .vm-info h2{font-size:19px;margin-bottom:5px}
+    .vm-desc{font-size:13.5px;line-height:1.62}
+    .vm-note{margin-top:8px}
+    .vm-comp{margin-top:8px;font-size:12.5px;line-height:1.58}
+    .vm-links{margin-top:11px}
+    .vm-links a{min-height:46px;font-size:13.5px}
+    .vm-tag{margin-top:10px}
   }
 
   @media (max-width:600px){
@@ -520,6 +534,6 @@
 <script src="assets/GLTFLoader.js?v=1220"></script>
 <script src="assets/catalog.js"></script>
 <script src="assets/brandhall.js"></script>
-<script src="assets/showroom.js?v=1221b"></script>
+<script src="assets/showroom.js?v=1223a"></script>
 </body>
 </html>

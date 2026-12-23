@@ -684,6 +684,8 @@
     /* cls: outer/top/bottom = 몸에 입힌 옷(wear: [아래끝, 위끝] m) · shoes = 신발 한 켤레 · prop = 선반 소품 */
     trench:         { f: 'trench.glb',        cls: 'outer',  wear: [0.20, 1.50], native: ['카멜', '베이지', '샴페인'] },
     coat:           { f: 'coat.glb',          cls: 'outer',  wear: [0.15, 1.50], native: ['블랙', '차콜'] },
+    /* 하프 코트 — coat.glb 롱 오버코트에서 밑단을 허벅지 중간(wear 0.594m)에서 자른 파생 모델. 하의·신발이 보이도록 */
+    'coat-half':    { f: 'coat-half.glb',     cls: 'outer',  wear: [0.594, 1.50], native: ['블랙', '차콜'] },
     'blazer-navy':  { f: 'blazer-navy.glb',   cls: 'outer',  wear: [0.77, 1.50], native: ['네이비'] },
     'blazer-women': { f: 'blazer-women.glb',  cls: 'outer',  wear: [0.78, 1.50], native: ['블랙'] },
     parka:          { f: 'parka.glb',         cls: 'outer',  wear: [0.62, 1.52], native: ['올리브'] },
@@ -702,7 +704,8 @@
     skirt:          { f: 'skirt.glb',         cls: 'bottom', wear: [0.08, 1.06], native: ['그레이'] },
     'ankle-boot':   { f: 'ankle-boot.glb',    cls: 'shoes',  len: 0.265, spread: 0.10,  native: ['블랙'] },
     loafer:         { f: 'loafer.glb',        cls: 'shoes',  len: 0.285, spread: 0.10,  native: ['브라운'] },
-    oxford:         { f: 'oxford.glb',        cls: 'shoes',  len: 0.29,  spread: 0.10,  native: ['블랙'] },
+    /* 옥스퍼드·더비 — 원본 ORM 텍스처의 금속도(B≈0.24)가 환경 반사와 만나 은색 구두처럼 보여, 코드에서 금속도를 낮추고 무광/반광 블랙 가죽으로 보정 */
+    oxford:         { f: 'oxford.glb',        cls: 'shoes',  len: 0.29,  spread: 0.10,  native: ['블랙'], mat: { metalness: 0.10, roughness: 0.92, envMapIntensity: 0.30, color: 0x6A6C70 } },
     pump:           { f: 'pump.glb',          cls: 'shoes',  len: 0.26,  spread: 0.085, native: ['블랙'] },
     sneaker:        { f: 'sneaker.glb',       cls: 'shoes',  len: 0.29,  spread: 0.10,  native: ['화이트'] },
     handbag:        { f: 'handbag.glb',       cls: 'prop',   prop: ['y', 0.30], native: ['블랙'] },
@@ -716,8 +719,9 @@
     if (!it || !it.k) return null;
     var k = it.k, c = it.c, g = it.g, col = it.col || '', n = it.n || '';
     if (c === 'outer') {
-      /* 울·핸드메이드 코트는 벨트 없는 더블브레스트 롱 오버코트(coat.glb) — 벨티드 코트만 트렌치(벨트) 근사 */
-      if (k === 'coat') return /벨티드/.test(n) ? 'trench' : 'coat';
+      /* 울·핸드메이드 코트는 벨트 없는 더블브레스트 롱 오버코트(coat.glb) — 벨티드 코트만 트렌치(벨트) 근사,
+         하프 코트는 밑단을 자른 파생 모델(coat-half)로 길이를 맞춤 */
+      if (k === 'coat') return /벨티드/.test(n) ? 'trench' : (/하프\s*코트/.test(n) ? 'coat-half' : 'coat');
       if (k === 'trench') return 'trench';
       if (k === 'padding') return 'puffer';
       if (k === 'cardigan') return 'cardigan';
@@ -954,6 +958,15 @@
     }
     /* 옷감 느낌 — 환경 반사(금속 광택)를 줄여 매트하게 */
     if ('envMapIntensity' in m) m.envMapIntensity = 0.55;
+    /* 모델별 재질 보정(예: 옥스퍼드 원본 금속도 → 매트 블랙 가죽) */
+    var mDef = GLB_MODELS[key];
+    if (mDef && mDef.mat) {
+      var mo = mDef.mat;
+      if (mo.metalness != null) m.metalness = mo.metalness;
+      if (mo.roughness != null) m.roughness = mo.roughness;
+      if (mo.envMapIntensity != null && 'envMapIntensity' in m) m.envMapIntensity = mo.envMapIntensity;
+      if (mo.color != null && m.color) m.color.setHex(mo.color);
+    }
     m.needsUpdate = true;
     glbMatCache[mk] = m;
     return m;
@@ -2036,15 +2049,16 @@
       g.add(cyl(0.88, 0.92, 0.15, 44, M.marbleTop, 0, 0.25, 0));
       g.add(cyl(0.9, 0.9, 0.025, 44, M.gold, 0, 0.335, 0));
       /* 시즌 대표 마네킹 — 시즌 대표 코디(m-trend-1) 아우터 m_o11 초콜릿 브라운 하프 코트 (실제 CC0 GLB) */
-      glbSceneMannequin(g, { x: 0, y: 0.35, z: 0.12, s: 1.14, parts: [glbPartOfItem('m_o11'), { key: 'trousers', col: '라이트그레이' }, { key: 'oxford', col: '블랙' }] });
-      /* 뒤쪽 아치 백드롭 + 시즌 룩 사진 */
+      /* 마네킹을 아치 중앙에서 살짝 오른쪽(+0.14)으로 두고, 왼쪽엔 착용 연출컷 액자와 배지를 나란히 세워 겹침을 없앰 */
+      glbSceneMannequin(g, { x: 0.14, y: 0.35, z: 0.12, s: 1.14, parts: [glbPartOfItem('m_o11'), { key: 'trousers', col: '라이트그레이' }, { key: 'oxford', col: '블랙' }] });
+      /* 뒤쪽 아치 백드롭 + 왼쪽에 나란히 건 시즌 룩 사진 액자·배지 */
       var arch = archDisplay(2.3, 1.85);
       arch.position.set(0, 0, -0.72);
       g.add(arch);
-      var lf = lookFrame('m-trend-1', 1.08, { thin: true });
-      lf.position.set(0, 1.42, -0.66);
+      var lf = lookFrame('m-trend-1', 0.64, { thin: true });
+      lf.position.set(-0.60, 1.50, -0.66);
       g.add(lf);
-      g.add(box(0.92, 0.19, 0.02, std({ map: tex(plateCanvas('SEASON LOOK', 'winter 2026'), 1, 1) }), 0, 0.52, -0.5));
+      g.add(box(0.66, 0.165, 0.02, std({ map: tex(plateCanvas('SEASON LOOK', 'winter 2026'), 1, 1) }), -0.60, 1.12, -0.63));
       g.position.set(0, 0, 0.35);
       sc.add(castOn(g));
       BLOCKS.push({ x1: -1.45, x2: 1.45, z1: -0.8, z2: 1.75 });
@@ -2325,7 +2339,7 @@
     { scene: 'inside', p: [2.35, 1.85, -7.5], k: 'SHOWCASE 03', t: '백라이트 니치', b: '', item: 'f_o12',
       note: '카멜 하프 무스탕. 한 벌로 분위기가 바뀌는 아우터입니다. 안에는 검정 터틀넥처럼 단순한 옷을 받쳐야 퍼 질감이 살아납니다.' },
     /* ---------- 중앙 메인 단상 (시즌 대표 코디) ---------- */
-    { scene: 'inside', p: [0, 1.78, 1.12], k: 'SEASON LOOK', t: '시즌 대표 코디', b: '', look: 'm-trend-1', hsLabel: '시즌 대표 코디 · 360°',
+    { scene: 'inside', p: [0.14, 1.78, 1.12], k: 'SEASON LOOK', t: '시즌 대표 코디', b: '', look: 'm-trend-1', hsLabel: '시즌 대표 코디 · 360°',
       lead: '이번 겨울 중앙 메인 단상의 대표 코디입니다.' },
 
     /* ---------- 북쪽 아우터 아치 진열대 ---------- */
@@ -2932,7 +2946,9 @@
       if (k && GLB_MODELS[k]) cls = GLB_MODELS[k].cls;
     }
     if (def && def.look) {
-      vCam.position.set(0, 1.42, 4.05); vCam.lookAt(0, 1.12, 0);
+      /* 모바일(5:4 등 넓은 스테이지)에서는 같은 세로 화각에서 아래 컨트롤 버튼에 신발이 가리지 않도록 시선을 살짝 아래(0.90)로 */
+      var wideLook = vCam.aspect > 1.1;
+      vCam.position.set(0, 1.42, 4.05); vCam.lookAt(0, wideLook ? 0.90 : 1.12, 0);
     } else if (cls === 'prop') {
       vCam.position.set(0, 0.86, 2.05); vCam.lookAt(0, 0.40, 0);
     } else if (cls === 'shoes') {

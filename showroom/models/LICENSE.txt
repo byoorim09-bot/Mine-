@@ -36,5 +36,6 @@ showroom/models/*.glb 는 아래 Mint.gg 무료 3D 모델 라이브러리의 모
   denim.glb          Blue Denim Jacket            https://mint.gg/free-3d-models/blue-denim-jacket
   varsity.glb        Varsity Letterman Jacket     https://mint.gg/free-3d-models/varsity-letterman-jacket
   hoodie.glb         Zip Up Hoodie                https://mint.gg/free-3d-models/zip-up-hoodie
+  coat-half.glb      (파생) coat.glb(Long Black Overcoat) 밑단을 y=-0.33에서 잘라 하프코트 길이로 만든 모델 — 원본과 동일한 CC0 조건
 
 GLTFLoader.js — three.js r155 GLTFLoader (MIT License, https://github.com/mrdoob/three.js)
