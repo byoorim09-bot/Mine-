@@ -564,7 +564,9 @@
   function imgMat(path, fallbackColor) {
     var key = 'img:' + path;
     if (matCache[key]) return matCache[key];
-    var m = new T.MeshStandardMaterial({ color: fallbackColor || 0xF3EDE1, roughness: 0.86, metalness: 0.02 });
+    /* 사진은 조명을 받지 않는 MeshBasic + toneMapped:false — 매장 조명과 ACES 톤매핑에
+       사진 색·톤(핑크·하늘·베이지·카멜·네이비)이 하얗게 씻기는 현상을 없앱니다. */
+    var m = new T.MeshBasicMaterial({ color: fallbackColor || 0xE9E1D2, toneMapped: false });
     matCache[key] = m;
     TL.load('../' + path, function (t) {
       if ('colorSpace' in t) t.colorSpace = T.SRGBColorSpace;
@@ -645,6 +647,9 @@
     crystal: std({ color: 0xFFF8EC, emissive: 0xFFF1D8, emissiveIntensity: 1.1, roughness: 0.22, transparent: true, opacity: 0.9 }),
     chocoPlain: std({ color: 0x4A3022, roughness: 0.95 }),
     card: std({ color: 0xFFFDF8, roughness: 0.82 }),
+    /* 진열 사진 카드의 크림 매트 · 얇은 샴페인 골드 헤어라인 */
+    cardMat: std({ color: 0xF1E7D6, roughness: 0.92, metalness: 0.0 }),
+    goldHair: new T.MeshBasicMaterial({ color: 0xD8B78A, toneMapped: false }),
     cardEdge: std({ color: 0xE7DCC8, roughness: 0.7 }),
     mat: std({ map: TEX.mat, roughness: 0.85 }),
     signBoard: std({ map: TEX.sign, roughness: 0.45, emissive: 0xffffff, emissiveIntensity: 0.85, emissiveMap: TEX.sign }),
@@ -809,7 +814,7 @@
   }
   /* 단일 상품 → 부위 목록 */
   function glbPartsForItem(id) {
-    var it = item(id), key = glbKeyForItem(it);
+    var it = item(id), key = glbViewerKeyForItem(it);
     if (!key) return { parts: [], hasOuter: false };
     var d = GLB_MODELS[key];
     return { parts: [{ key: key, tint: glbTintFor(key, it.col) }], hasOuter: d.cls === 'outer' };
@@ -817,33 +822,26 @@
   /* 장면 마네킹용 — 실제 진열 상품 id 하나를 GLB 부위(key·col)로 */
   function glbPartOfItem(id) { var it = item(id); return { key: glbKeyForItem(it), col: it.col }; }
 
-  /* 3D 모델이 상품과 명확히 달라 '사진' 탭을 기본으로 여는 항목 (3D 탭은 눌러서 그대로 볼 수 있음)
-     · 하프 코트 ↔ 롱 오버코트/트렌치 · 필드/트랙 재킷 · 에코퍼/무스탕 · 퀼팅 숏 재킷
-     · 폴로/헨리넥/티셔츠 ↔ 드레스 셔츠 · 조거/트레이닝 팬츠 ↔ 슬랙스 · 발레 플랫 ↔ 펌프스 · 실크 스카프 ↔ 니트 목도리 */
-  var GLB_PHOTO_FIRST = {
-    m_o11: 1, f_o10: 1,
-    m_o10: 1, m_tr1: 1, f_tr1: 1,
-    m_o13: 1, f_o12: 1,
-    m_o14: 1, f_o16: 1,
-    m_t7: 1, m_t8: 1, m_t9: 1, f_t7: 1,
-    m_tr3: 1, f_tr3: 1,
-    f_s6: 1,
-    f_a3: 1
-  };
-  function glbPrefersPhoto(def) {
-    if (!def) return false;
-    if (def.item) return !!GLB_PHOTO_FIRST[def.item];
-    if (def.look) {
-      var l = look(def.look), ids = l.items || [], mainId = null;
-      for (var i = 0; i < ids.length; i++) {
-        var it = item(ids[i]);
-        if (it.c === 'outer') { mainId = ids[i]; break; }
-        if (!mainId && it.c === 'top') mainId = ids[i];
-      }
-      return !!GLB_PHOTO_FIRST[mainId];
+  /* 2026-12-25: 모든 상품·코디를 처음부터 3D 모델로 엽니다(사진 탭은 눌러서 전환).
+     · 예전에는 3D 모델이 상품과 달라 보이는 17종(GLB_PHOTO_FIRST)을 사진으로 먼저 열었고,
+       GLB가 없는 액세서리 12종(벨트·시계·장갑·우산·귀걸이·모자)은 사진만 있었습니다.
+     · 이제 아래 glbFallbackKeyForItem + glbViewerKeyForItem이 129종 모두에게 3D 모델을 줍니다. */
+  /* 상품에 맞는 GLB가 없을 때(액세서리 등) 가장 가까운 기존 모델 — 같은 계열의 기본 모델 */
+  function glbFallbackKeyForItem(it) {
+    if (!it) return null;
+    if (it.c === 'acc') {
+      if (it.k === 'watch' || it.k === 'earring') return 'handbag';   /* 작은 금속·보석 소품 → 핸드백 */
+      if (it.k === 'bag' || it.k === 'tote') return 'handbag';
+      return 'scarf';                                                 /* 벨트·장갑·모자·우산 → 스카프(천 소품) */
     }
-    return false;
+    if (it.c === 'shoes') return it.g === 'f' ? 'pump' : 'oxford';
+    if (it.c === 'outer') return 'coat';
+    if (it.c === 'top') return 'shirt';
+    if (it.c === 'bottom') return 'trousers';
+    return null;
   }
+  /* 360° 뷰어 전용 모델 키 — 실제 매핑이 없으면 계열 기본 모델로 채워 절대 빈 3D가 되지 않게 */
+  function glbViewerKeyForItem(it) { return glbKeyForItem(it) || glbFallbackKeyForItem(it); }
 
   var gltfLoader = (T.GLTFLoader ? new T.GLTFLoader() : null);
   var glbCache = {};       /* key → { st: 0 로딩/1 완료/-1 실패, cbs, tpl, base, stats, box, mat, matInfo } */
@@ -1105,16 +1103,33 @@
   function priceTier(p) { return p ? Math.floor(p / 10000) + '만~' : ''; }
   function fmt(p) { return p ? String(p).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''; }
 
-  /* ---------- 상품 카드 (흰 매트 + 사진) ---------- */
+  /* ---------- 상품 카드 (따뜻한 크림 매트 + 정면 사진 · 무조명 원색) ---------- */
   function itemCard(id, w) {
     var it = item(id);
     var g = new T.Group();
     var h = w;
-    g.add(box(w + 0.022, h + 0.022, 0.012, M.goldSoft, 0, 0, -0.004));
-    g.add(box(w + 0.012, h + 0.012, 0.012, M.card, 0, 0, 0.002));
+    var mw = Math.max(0.02, w * 0.07);   /* 크림 매트 여백 — 예전의 검게 보이는 금속 테두리 대신 */
+    g.add(box(w + mw * 2, h + mw * 2, 0.012, M.cardMat, 0, 0, 0));
+    g.add(box(w + mw * 2 + 0.004, h + mw * 2 + 0.004, 0.004, M.cardMat, 0, 0, -0.007));
+    var p = plane(w, h, imgMat(it.img), 0, 0, 0.0095);
+    p.userData.noShadow = 1;
+    g.add(p);
+    return g;
+  }
+
+  /* ---------- 행거용 옷 카드 — 크림 매트 + 사진 + 얇은 샴페인 골드 라인 ---------- */
+  function garmentCard(id, w) {
+    var it = item(id);
+    var g = new T.Group();
+    var h = w;
+    var mw = 0.03;
+    g.add(box(w + mw * 2, h + mw * 2, 0.016, M.cardMat, 0, 0, 0));
     var p = plane(w, h, imgMat(it.img), 0, 0, 0.011);
     p.userData.noShadow = 1;
     g.add(p);
+    /* 매트 상·하단 얇은 골드 라인 */
+    g.add(box(w + mw * 2 - 0.03, 0.007, 0.003, M.goldHair, 0, h / 2 + mw / 2, 0.0095));
+    g.add(box(w + mw * 2 - 0.03, 0.007, 0.003, M.goldHair, 0, -h / 2 - mw / 2, 0.0095));
     return g;
   }
 
@@ -1137,7 +1152,7 @@
     return g;
   }
 
-  /* ---------- 의류 랙 (황동 레일 + 상품 카드) ---------- */
+  /* ---------- 의류 랙 (황동 레일 + 나무 옷걸이에 걸린 옷 카드) ---------- */
   function apparelRack(ids, len, opts) {
     opts = opts || {};
     var g = new T.Group();
@@ -1151,20 +1166,35 @@
       g.add(box(0.06, 0.04, 0.52, M.brass, x, 0.02, 0));
       g.add(box(0.05, 0.05, 0.05, M.goldSoft, x, top, 0));
     });
-    /* 상품 카드 */
+    /* 옷 카드 + 옷걸이 — 황동 고리로 레일에 걸고, 나무 어깨 두 갈래로 카드 상단을 집습니다 */
     var n = ids.length;
     var span = len - 0.42;
+    var cw = opts.cardW || 0.34;
+    var ch = cw + 0.06;               /* 크림 매트 포함 카드 높이 */
+    var barY = top - 0.15;            /* 옷걸이 어깨 중심 높이 */
     for (var i = 0; i < n; i++) {
       var x = n === 1 ? 0 : -span / 2 + (span * i) / (n - 1);
-      var card = itemCard(ids[i], opts.cardW || 0.34);
-      card.position.set(x, top - 0.36, 0.02);
-      card.rotation.y = (i % 2 ? -1 : 1) * 0.02;
-      g.add(card);
-      /* 옷걸이 */
-      var hook = cyl(0.006, 0.006, 0.1, 6, M.brass, x, top - 0.13, 0.03);
-      g.add(hook);
-      var bar = box(0.22, 0.008, 0.008, M.brass, x, top - 0.18, 0.03);
-      g.add(bar);
+      var hg = new T.Group();
+      hg.position.set(x, 0, 0.02);
+      hg.rotation.y = (i % 2 ? -1 : 1) * 0.035;
+      /* 옷 카드 — 어깨 끝(barY-0.055)에 카드 상단을 맞춥니다 */
+      var card = garmentCard(ids[i], cw);
+      card.position.set(0, barY - 0.055 - ch / 2, 0);
+      hg.add(card);
+      /* 황동 고리(레일 위) · 고리 기둥 */
+      var ring = new T.Mesh(new T.TorusGeometry(0.032, 0.006, 6, 14), M.brass);
+      ring.rotation.y = Math.PI / 2;
+      ring.position.set(0, top, 0);
+      hg.add(ring);
+      hg.add(cyl(0.006, 0.006, top - barY - 0.06, 6, M.brass, 0, (top + barY) / 2, 0));
+      /* 나무 옷걸이 어깨(두 갈래) + 어깨 끝 황동 집게 */
+      [-1, 1].forEach(function (s) {
+        var sh = box(0.21, 0.026, 0.024, M.walnut, s * 0.095, barY - 0.02, 0);
+        sh.rotation.z = -s * 0.376;
+        hg.add(sh);
+        hg.add(box(0.02, 0.05, 0.028, M.brass, s * 0.19, barY - 0.06, 0));
+      });
+      g.add(hg);
     }
     return g;
   }
@@ -2239,8 +2269,9 @@
       pos: [3.3, 1.6, 4.2], look: [9.4, 1.42, -2.6],
       mp: [3.4, 1.56, 4.4], mlook: [9.4, 1.38, -2.4] },
     { id: 'classic', n: '02', label: '클래식 아우터', scene: 'inside',
-      pos: [-3.3, 1.6, 4.2], look: [-9.4, 1.42, -2.6],
-      mp: [-3.4, 1.56, 4.4], mlook: [-9.4, 1.38, -2.4] },
+      /* 시즌 룩북 이젤 블록(x -3.6~-2.0 · z 3.9~4.95) 바깥 — 예전 z 4.2는 블록 안이라 걸어가기(이동)가 막혔습니다 */
+      pos: [-3.4, 1.6, 3.32], look: [-9.4, 1.42, -2.6],
+      mp: [-3.4, 1.56, 3.5], mlook: [-9.4, 1.38, -2.4] },
     { id: 'brand', n: '03', label: '공식 브랜드관', scene: 'inside',
       pos: [3.2, 1.6, 2.6], look: [6.2, 1.55, 5.85],
       mp: [1.7, 1.56, 0.3], mlook: [6.2, 1.5, 5.85] }
@@ -2282,84 +2313,84 @@
   var HOTSPOTS = [
     /* ---------- 외관 ---------- */
     /* 거리 화면에서는 입장 버튼 1개만 노출합니다. 쇼윈도 마네킹·유리창 연출은 3D 외관에 그대로 남아 있습니다. */
-    { scene: 'street', p: [0, 1.1, 0.55], k: 'ENTRANCE', t: '문을 열고 들어가기',
+    { scene: 'street', p: [0, 4.32, 0.25], k: 'ENTRANCE', t: '문을 열고 들어가기', hit: [[0, 1.45, 0.24, 2.5, 2.85, 0.52]],
       b: '황동 손잡이를 잡고 안으로 들어갑니다. 입구 로비에서 시즌 룩북을 먼저 볼 수 있어요.',
       go: 'entry', goLabel: '부티크 안으로 →' },
 
     /* ---------- 입구 ---------- */
-    { scene: 'inside', p: [-5.4, 1.35, 5.0], k: 'WELCOME', t: '웰컴 카운터',
+    { scene: 'inside', p: [-5.6, 1.72, 5.0], k: 'WELCOME', t: '웰컴 카운터', hit: [[-5.6, 0.88, 5.0, 1.2, 1.85, 2.72]],
       b: '영앤클래식 3D 쇼룸에 오신 것을 환영합니다. 아래 원클릭 구역 점프 버튼으로 입구 · 01 영·트렌디 · 02 클래식 아우터 · 03 공식 브랜드관을 바로 오갈 수 있습니다. 진열된 코디·상품을 클릭하면 360° 뷰어에서 돌려보고 네이버·쿠팡 제휴 링크로 바로 이동할 수 있어요.',
       home: true, tag: '영앤클래식 · 중년들의 데일리 스타일 가이드' },
-    { scene: 'inside', p: [-2.8, 1.7, 4.4], k: 'SEASON LOOKBOOK', t: '시즌 룩북', b: '', look: 'f-cold-1',
+    { scene: 'inside', p: [-2.8, 2.3, 4.4], k: 'SEASON LOOKBOOK', t: '시즌 룩북', b: '', look: 'f-cold-1', hit: [[-2.8, 1.25, 4.4, 1.55, 2.3, 0.9, 0.5]],
       lead: '이번 겨울 여성 룩북입니다.' },
-    { scene: 'inside', p: [-0.1, 1.45, 7.3], k: 'EXIT', t: '거리로 나가기', b: '부티크 앞 거리(외관)로 돌아갑니다.',
+    { scene: 'inside', p: [0, 2.98, 7.45], k: 'EXIT', t: '거리로 나가기', b: '부티크 앞 거리(외관)로 돌아갑니다.', hit: [[0, 1.45, 7.47, 2.5, 2.9, 0.3]],
       go: 'street', goLabel: '거리로 →' },
 
     /* ---------- 여성 존 ---------- */
-    { scene: 'inside', p: [-8.3, 1.55, -3.95], k: 'WOMEN · COAT', t: '여성 코트 랙', b: '', item: 'f_o4',
+    { scene: 'inside', p: [-8.3, 1.94, -4.3], k: 'WOMEN · COAT', t: '여성 코트 랙', b: '', item: 'f_o4', hit: [[-8.3, 1.15, -4.3, 3.62, 1.6, 0.56]],
       note: '핸드메이드 카멜 코트. 겨울 출근과 모임을 한 벌로 잇는 가장 안정적인 조합입니다. 안에 검정 터틀넥을 받치면 색 대비로 얼굴이 맑아 보여요.' },
-    { scene: 'inside', p: [-8.3, 1.55, -0.65], k: 'WOMEN · BLOUSE', t: '여성 블라우스 · 셔츠 랙', b: '', item: 'f_t1',
+    { scene: 'inside', p: [-8.3, 1.94, -1.0], k: 'WOMEN · BLOUSE', t: '여성 블라우스 · 셔츠 랙', b: '', item: 'f_t1', hit: [[-8.3, 1.15, -1.0, 3.62, 1.6, 0.56]],
       note: '아이보리 실크 블라우스. 재킷 안에 받치면 목선이 정돈돼 보이고, 단독으로 입어도 격식이 살아 있습니다. 아래는 크림 슬랙스로 밝게 두세요.' },
-    { scene: 'inside', p: [-6.6, 1.55, 2.15], k: 'WOMEN · KNIT', t: '여성 니트 랙', b: '', item: 'f_t6',
+    { scene: 'inside', p: [-7.8, 1.94, 2.45], k: 'WOMEN · KNIT', t: '여성 니트 랙', b: '', item: 'f_t6', hit: [[-7.8, 1.15, 2.45, 2.82, 1.6, 0.56]],
       note: '블랙 터틀넥 니트. 코트·재킷 안쪽 기본으로 가장 많이 쓰이는 한 장입니다. 목을 조이지 않는 것을 고르고, 하의는 네이비나 그레이로 결을 나눠 보세요.' },
-    { scene: 'inside', p: [-10.24, 1.92, -2.7], k: 'CLASSIC · ARCH 01', t: '여성 룩북 액자', b: '', look: 'f-trend-1', hsLabel: '클래식 아치 01 · 360°',
+    { scene: 'inside', p: [-10.24, 2.58, -2.7], k: 'CLASSIC · ARCH 01', t: '여성 룩북 액자', b: '', look: 'f-trend-1', hsLabel: '클래식 아치 01 · 360°', hit: [[-10.335, 1.7, -2.7, 0.39, 2.6, 2.3]],
       lead: '서쪽 아치 진열대의 룩북 01.' },
-    { scene: 'inside', p: [-10.24, 1.92, -0.1], k: 'CLASSIC · ARCH 02', t: '여성 룩북 액자', b: '', look: 'f-cold-1', hsLabel: '클래식 아치 02 · 360°',
+    { scene: 'inside', p: [-10.24, 2.58, -0.1], k: 'CLASSIC · ARCH 02', t: '여성 룩북 액자', b: '', look: 'f-cold-1', hsLabel: '클래식 아치 02 · 360°', hit: [[-10.335, 1.7, -0.1, 0.39, 2.6, 2.3]],
       lead: '서쪽 아치 진열대의 룩북 02.' },
-    { scene: 'inside', p: [-4.5, 1.0, -6.35], k: 'WOMEN · SKIRT', t: '여성 스커트 · 슬랙스 테이블', b: '', item: 'f_b3',
+    { scene: 'inside', p: [-4.5, 1.4, -6.4], k: 'WOMEN · SKIRT', t: '여성 스커트 · 슬랙스 테이블', b: '', item: 'f_b3', hit: [[-4.5, 0.68, -6.4, 1.86, 1.36, 1.06]],
       note: '블랙 미디 스커트. 무릎 아래로 떨어지는 길이가 가장 안정적입니다. 니트를 안에 넣고 벨트로 허리선만 잡아 주세요.' },
-    { scene: 'inside', p: [-10.0, 0.95, -6.0], k: 'WOMEN · SHOES', t: '여성 슈즈 선반', b: '', item: 'f_s1',
+    { scene: 'inside', p: [-10.2, 1.26, -6.0], k: 'WOMEN · SHOES', t: '여성 슈즈 선반', b: '', item: 'f_s1', hit: [[-10.3, 0.7, -6.0, 0.44, 1.32, 2.16]],
       note: '누드 스터드 펌프스. 크림·베이지 팬츠와 이어지면 다리가 길어 보입니다. 겨울에는 블랙 앵클 부츠를 같은 자리에 두고 번갈아 신어 보세요.' },
-    { scene: 'inside', p: [-9.4, 1.35, 1.3], k: 'FITTING', t: '여성 마네킹', b: '', item: 'f_o10',
+    { scene: 'inside', p: [-9.4, 1.68, 1.3], k: 'FITTING', t: '여성 마네킹', b: '', item: 'f_o10', hit: [[-9.4, 1.05, 1.3, 1.0, 2.1, 1.0]],
       note: '초콜릿 브라운 벨티드 하프 코트. 벨트는 꽉 조이지 말고 살짝 묶어 허리선만 잡아 주세요. 크림 슬랙스로 아래를 밝게 두면 코트가 무겁지 않아 보입니다.' },
 
     /* ---------- 01 영·트렌디 존 (동쪽) ---------- */
-    { scene: 'inside', p: [8.3, 1.55, -3.95], k: 'YOUNG · OUTER', t: '영·트렌디 아우터 랙', b: '', item: 'm_o15',
+    { scene: 'inside', p: [8.3, 1.94, -4.3], k: 'YOUNG · OUTER', t: '영·트렌디 아우터 랙', b: '', item: 'm_o15', hit: [[8.3, 1.15, -4.3, 3.62, 1.6, 0.56]],
       note: '차콜 크롭 블루종. 짧은 기장으로 다리선이 길어 보여요. 안에 하프집업 니트를 받치고 중청 와이드 데님으로 내려오면 한층 젊어 보입니다(m-young-1).' },
-    { scene: 'inside', p: [8.3, 1.55, -0.65], k: 'YOUNG · KNIT', t: '영·트렌디 니트 랙', b: '', item: 'm_t14',
+    { scene: 'inside', p: [8.3, 1.94, -1.0], k: 'YOUNG · KNIT', t: '영·트렌디 니트 랙', b: '', item: 'm_t14', hit: [[8.3, 1.15, -1.0, 3.62, 1.6, 0.56]],
       note: '오트밀 카라 하프집업 니트. 목을 잠그지 않아 편하고, 안에 화이트 티셔츠를 살짝 보이면 캐주얼해 보여요. 청바지·슬랙스 어디에나 어울립니다.' },
-    { scene: 'inside', p: [6.6, 1.55, 2.15], k: 'YOUNG · OUTER', t: '영·트렌디 아우터 랙', b: '', item: 'f_o17',
+    { scene: 'inside', p: [7.8, 1.94, 2.45], k: 'YOUNG · OUTER', t: '영·트렌디 아우터 랙', b: '', item: 'f_o17', hit: [[7.8, 1.15, 2.45, 2.82, 1.6, 0.56]],
       note: '그레이 스웻셔츠. 부드러운 프렌치테리 소재로 편하게 입기 좋아요. 스트라이프 셔츠를 안에 레이어드하고 차콜 슬랙스로 마무리하면 깔끔한 캐주얼이 됩니다(f-young-3).' },
-    { scene: 'inside', p: [10.24, 1.92, -2.7], k: 'YOUNG · ARCH 01', t: '영·트렌디 룩북 액자', b: '', look: 'm-young-3', hsLabel: '영·트렌디 아치 01 · 360°',
+    { scene: 'inside', p: [10.24, 2.58, -2.7], k: 'YOUNG · ARCH 01', t: '영·트렌디 룩북 액자', b: '', look: 'm-young-3', hsLabel: '영·트렌디 아치 01 · 360°', hit: [[10.335, 1.7, -2.7, 0.39, 2.6, 2.3]],
       lead: '동쪽 아치 진열대의 ⚡ 영·트렌디 룩북 01.' },
-    { scene: 'inside', p: [10.24, 1.92, -0.1], k: 'YOUNG · ARCH 02', t: '영·트렌디 룩북 액자', b: '', look: 'm-young-2', hsLabel: '영·트렌디 아치 02 · 360°',
+    { scene: 'inside', p: [10.24, 2.58, -0.1], k: 'YOUNG · ARCH 02', t: '영·트렌디 룩북 액자', b: '', look: 'm-young-2', hsLabel: '영·트렌디 아치 02 · 360°', hit: [[10.335, 1.7, -0.1, 0.39, 2.6, 2.3]],
       lead: '동쪽 아치 진열대의 ⚡ 영·트렌디 룩북 02.' },
-    { scene: 'inside', p: [4.5, 1.0, -6.35], k: 'YOUNG · DENIM', t: '영·트렌디 데님 테이블', b: '', item: 'm_b11',
+    { scene: 'inside', p: [4.5, 1.4, -6.4], k: 'YOUNG · DENIM', t: '영·트렌디 데님 테이블', b: '', item: 'm_b11', hit: [[4.5, 0.68, -6.4, 1.86, 1.36, 1.06]],
       note: '중청 와이드 데님. 일자로 떨어지는 핏이라 블루종·바시티 재킷과 잘 어울립니다. 밑단은 스니커즈 위에 살짝 걸치게 두세요.' },
-    { scene: 'inside', p: [10.0, 0.95, -6.0], k: 'YOUNG · SHOES', t: '영·트렌디 스니커즈 선반', b: '', item: 'm_s8',
+    { scene: 'inside', p: [10.2, 1.26, -6.0], k: 'YOUNG · SHOES', t: '영·트렌디 스니커즈 선반', b: '', item: 'm_s8', hit: [[10.3, 0.7, -6.0, 0.44, 1.32, 2.16]],
       note: '그레이 레트로 러닝 스니커즈. 데님·조거 어디에나 맞는 데일리 스니커즈입니다. 양말은 톤을 맞춰 어수선해 보이지 않게 하세요.' },
-    { scene: 'inside', p: [9.4, 1.35, 1.3], k: 'YOUNG · FITTING', t: '영·트렌디 마네킹', b: '', look: 'm-young-8', hsLabel: '블랙 보머 재킷 출근 캐주얼 · 360°',
+    { scene: 'inside', p: [9.4, 1.68, 1.3], k: 'YOUNG · FITTING', t: '영·트렌디 마네킹', b: '', look: 'm-young-8', hsLabel: '블랙 보머 재킷 출근 캐주얼 · 360°', hit: [[9.4, 1.05, 1.3, 1.0, 2.1, 1.0]],
       lead: '동쪽 영·트렌디 존 마네킹의 ⚡ 코디입니다.' },
 
     /* ---------- 아우터 쇼케이스 ---------- */
-    { scene: 'inside', p: [-2.35, 1.85, -7.5], k: 'SHOWCASE 01', t: '백라이트 니치', b: '', item: 'm_o6',
+    { scene: 'inside', p: [-2.35, 2.24, -7.8], k: 'SHOWCASE 01', t: '백라이트 니치', b: '', item: 'm_o6', hit: [[-2.35, 1.63, -7.8, 1.8, 2.2, 0.5], [-2.35, 0.9, -6.85, 0.82, 1.5, 0.82], [-1.45, 1.05, -5.5, 1.0, 2.1, 1.0]],
       note: '카멜 울 코트. 겨울 출근과 모임을 한 번에 해결하는 가장 안정적인 아우터입니다. 머플러는 한 번만 둘러 주세요.' },
-    { scene: 'inside', p: [0, 1.85, -7.5], k: 'SHOWCASE 02', t: '백라이트 니치', b: '', item: 'm_o9',
+    { scene: 'inside', p: [0, 2.24, -7.8], k: 'SHOWCASE 02', t: '백라이트 니치', b: '', item: 'm_o9', hit: [[0, 1.63, -7.8, 1.8, 2.2, 0.5], [0, 0.9, -6.85, 0.82, 1.5, 0.82], [1.45, 1.05, -5.5, 1.0, 2.1, 1.0]],
       note: '블랙 경량 패딩. 무겁지 않아 차 안에서도 부담이 없습니다. 니트 위에 입고 데님으로 내려오면 겨울 외출이 편해집니다.' },
-    { scene: 'inside', p: [2.35, 1.85, -7.5], k: 'SHOWCASE 03', t: '백라이트 니치', b: '', item: 'f_o12',
+    { scene: 'inside', p: [2.35, 2.24, -7.8], k: 'SHOWCASE 03', t: '백라이트 니치', b: '', item: 'f_o12', hit: [[2.35, 1.63, -7.8, 1.8, 2.2, 0.5], [2.35, 0.9, -6.85, 0.82, 1.5, 0.82]],
       note: '카멜 하프 무스탕. 한 벌로 분위기가 바뀌는 아우터입니다. 안에는 검정 터틀넥처럼 단순한 옷을 받쳐야 퍼 질감이 살아납니다.' },
     /* ---------- 중앙 메인 단상 (시즌 대표 코디) ---------- */
-    { scene: 'inside', p: [0.14, 1.78, 1.12], k: 'SEASON LOOK', t: '시즌 대표 코디', b: '', look: 'm-trend-1', hsLabel: '시즌 대표 코디 · 360°',
+    { scene: 'inside', p: [0.14, 2.24, 0.47], k: 'SEASON LOOK', t: '시즌 대표 코디', b: '', look: 'm-trend-1', hsLabel: '시즌 대표 코디 · 360°', hit: [[0.14, 1.28, 0.47, 1.15, 2.35, 1.15], [0, 0.3, 0.35, 1.8, 0.55, 1.8], [-0.6, 1.5, -0.3, 0.78, 1.05, 0.32], [0, 1.55, -0.38, 2.2, 2.5, 0.28]],
       lead: '이번 겨울 중앙 메인 단상의 대표 코디입니다.' },
 
     /* ---------- 북쪽 아우터 아치 진열대 ---------- */
-    { scene: 'inside', p: [-8.07, 1.62, -7.15], k: 'CLASSIC · ARCH', t: '', b: '', item: 'f_o10',
+    { scene: 'inside', p: [-8.07, 2.04, -7.56], k: 'CLASSIC · ARCH', t: '', b: '', item: 'f_o10', hit: [[-8.07, 1.5, -7.56, 0.64, 1.15, 0.42]],
       note: '초콜릿 브라운 벨티드 하프 코트. 허리선을 잡아 주는 벨트로 단정하면서도 분위기가 살아납니다.' },
-    { scene: 'inside', p: [-7.13, 1.62, -7.15], k: 'CLASSIC · ARCH', t: '', b: '', item: 'f_o7',
+    { scene: 'inside', p: [-7.13, 2.04, -7.56], k: 'CLASSIC · ARCH', t: '', b: '', item: 'f_o7', hit: [[-7.13, 1.5, -7.56, 0.64, 1.15, 0.42]],
       note: '아이보리 경량 패딩. 가볍고 밝아 겨울 데일리로 편하게 입기 좋습니다.' },
-    { scene: 'inside', p: [7.13, 1.62, -7.15], k: 'CLASSIC · ARCH', t: '', b: '', item: 'm_o11',
+    { scene: 'inside', p: [7.13, 2.04, -7.56], k: 'CLASSIC · ARCH', t: '', b: '', item: 'm_o11', hit: [[7.13, 1.5, -7.56, 0.64, 1.15, 0.42]],
       note: '초콜릿 브라운 하프 코트. 올겨울 남성 코트의 답입니다.' },
-    { scene: 'inside', p: [8.07, 1.62, -7.15], k: 'CLASSIC · ARCH', t: '', b: '', item: 'm_o12',
+    { scene: 'inside', p: [8.07, 2.04, -7.56], k: 'CLASSIC · ARCH', t: '', b: '', item: 'm_o12', hit: [[8.07, 1.5, -7.56, 0.64, 1.15, 0.42]],
       note: '블랙 숏 퍼퍼 재킷. 가볍고 따뜻해 겨울 외출에 어울립니다.' },
 
     /* ---------- 슈즈 페데스탈 ---------- */
-    { scene: 'inside', p: [-2.95, 1.05, 0.55], k: 'ACC · SHOES', t: '신발 진열', b: '', item: 'f_s5',
+    { scene: 'inside', p: [-2.95, 1.08, 0.55], k: 'ACC · SHOES', t: '신발 진열', b: '', item: 'f_s5', hit: [[-2.95, 0.66, 0.55, 0.7, 1.18, 0.68]],
       note: '블랙 앵클 부츠. 겨울 여성 코디의 마무리입니다. 굽이 5cm 안쪽이면 하루 종일 신어도 편합니다.' },
-    { scene: 'inside', p: [2.95, 1.05, 0.55], k: 'ACC · SHOES', t: '신발 진열', b: '', item: 'm_s1',
+    { scene: 'inside', p: [2.95, 1.08, 0.55], k: 'ACC · SHOES', t: '신발 진열', b: '', item: 'm_s1', hit: [[2.95, 0.66, 0.55, 0.7, 1.18, 0.68]],
       note: '브라운 페니 로퍼. 셔츠와 슬랙스 사이를 자연스럽게 잇습니다. 벨트 색을 로퍼와 맞추면 색이 흩어지지 않아요.' },
 
     /* ---------- 공식 브랜드관 부스 ---------- */
-    { scene: 'inside', p: [6.2, 2.05, 5.5], k: 'NAVER BRAND CONNECT', t: '공식 브랜드관 · 11개 상품',
+    { scene: 'inside', p: [6.2, 3.58, 5.25], k: 'NAVER BRAND CONNECT', t: '공식 브랜드관 · 11개 상품', hit: [[6.2, 1.8, 5.25, 4.82, 3.4, 1.72]],
       b: '', mode: 'brand', keep: true, tag: BRAND_NOTE }
   ];
 
@@ -2379,6 +2410,60 @@
       if (h.note) h.b = h.note;
     }
   });
+
+  /* =====================================================================
+     직접 터치(3D 탭) — 라벨(작은 글씨)이 아니라 옷·마네킹·행거·진열대·입구 문을
+     손가락/마우스로 누르면 같은 핫스팟이 열리도록 보이지 않는 3D 프록시 상자를 둡니다.
+     · 각 HOTSPOTS의 hit: [[cx, cy, cz, w, h, d, ry?], ...] (월드 좌표 · 옷 몸통 전체를 덮음)
+     · 지금 보고 있는 씬(cur)의 프록시만 Raycaster로 검사하고, 레이가 만난 것 중 가장 가까운 것을 엽니다.
+     · 카메라가 상자 안에 들어온 경우(벽에 바짝 붙음)는 건너뜁니다.
+     ===================================================================== */
+  var raycaster = new T.Raycaster();
+  var pickNdc = new T.Vector2();
+  var HITS = { street: [], inside: [] };
+  HOTSPOTS.forEach(function (def) {
+    if (!def.hit || !HITS[def.scene]) return;
+    for (var hi = 0; hi < def.hit.length; hi++) {
+      var hb = def.hit[hi];
+      var px = new T.Mesh(new T.BoxGeometry(hb[3], hb[4], hb[5]), new T.MeshBasicMaterial({ visible: false }));
+      px.position.set(hb[0], hb[1], hb[2]);
+      if (hb[6]) px.rotation.y = hb[6];
+      px.userData.def = def;
+      px.updateMatrixWorld(true);
+      px.userData.box = new T.Box3().setFromObject(px);
+      HITS[def.scene].push(px);
+    }
+  });
+
+  function pickHotspot(clientX, clientY) {
+    var rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return null;
+    pickNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pickNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    camera.updateMatrixWorld(true);
+    raycaster.setFromCamera(pickNdc, camera);
+    raycaster.far = (cur === 'street') ? 24 : 16;
+    var list = HITS[cur] || [];
+    if (!list.length) return null;
+    var hits = raycaster.intersectObjects(list, false);
+    for (var i = 0; i < hits.length; i++) {
+      var o = hits[i].object;
+      if (o.userData.box && o.userData.box.containsPoint(camera.position)) continue;
+      if (hits[i].point.y < 0 || hits[i].point.y > 4.4) continue;
+      return o.userData.def;
+    }
+    return null;
+  }
+
+  /* 라벨(DOM 버튼) 클릭과 3D 직접 터치가 똑같이 쓰는 실행 함수 */
+  function triggerHotspot(def) {
+    if (!def) return;
+    if (def.go) { goZone(def.go); return; }
+    if (def.mode === 'brand') { openBrandPanel(def.brandId); return; }
+    if (def.look || def.item) { openViewer(def); return; }
+    openInfo(def);
+  }
 
   /* =====================================================================
      카메라 · 이동
@@ -2451,15 +2536,28 @@
   };
 
   /* ---------------- 조작 ---------------- */
-  var drag = { on: false, id: null, x: 0, y: 0 };
+  /* 드래그(둘러보기)와 탭(옷 직접 터치) 구분: 이동 < 10px · 450ms 미만이면 탭 */
+  var TAP_PX = 10, TAP_MS = 450;
+  function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function sceneModalOn() { return (bpEl && !bpEl.hidden) || (vmEl && !vmEl.hidden); }
+  var drag = { on: false, id: null, x: 0, y: 0, sx: 0, sy: 0, t0: 0, dist: 0 };
   canvas.addEventListener('pointerdown', function (e) {
     drag.on = true; drag.id = e.pointerId; drag.x = e.clientX; drag.y = e.clientY;
+    drag.sx = e.clientX; drag.sy = e.clientY; drag.t0 = nowMs(); drag.dist = 0;
     tween = null;
     if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', function (e) {
-    if (!drag.on || e.pointerId !== drag.id) return;
+    if (!drag.on || e.pointerId !== drag.id) {
+      /* 데스크톱 호버 — 옷·진열(3D 터치 대상) 위에 있으면 손가락 커서 */
+      if (!drag.on && e.pointerType !== 'touch' && !sceneModalOn()) {
+        var hoverCur = pickHotspot(e.clientX, e.clientY) ? 'pointer' : '';
+        if (canvas.style.cursor !== hoverCur) canvas.style.cursor = hoverCur;
+      }
+      return;
+    }
     var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.dist += Math.sqrt(dx * dx + dy * dy);
     drag.x = e.clientX; drag.y = e.clientY;
     yaw -= dx * 0.0034;
     pitch = Math.max(-1.1, Math.min(1.1, pitch - dy * 0.0028));
@@ -2467,7 +2565,14 @@
   });
   function endDrag(e) {
     if (drag.id !== null && e && e.pointerId !== drag.id) return;
+    var wasOn = drag.on;
     drag.on = false; drag.id = null;
+    if (!wasOn || !e || e.type === 'pointercancel') return;
+    var dt = nowMs() - drag.t0;
+    if (drag.dist >= TAP_PX || dt >= TAP_MS) return;   /* 드래그였으면 탭이 아님 */
+    if (sceneModalOn()) return;
+    var def = pickHotspot(e.clientX, e.clientY);
+    if (def) triggerHotspot(def);
   }
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
@@ -2552,10 +2657,7 @@
     el.querySelector('span').textContent = def.go ? def.goLabel : (def.hsLabel || def.t || '');
     el.addEventListener('click', function (ev) {
       ev.preventDefault();
-      if (def.go) { goZone(def.go); return; }
-      if (def.mode === 'brand') { openBrandPanel(def.brandId); return; }
-      if (def.look || def.item) { openViewer(def); return; }
-      openInfo(def);
+      triggerHotspot(def);
     });
     hsLayer.appendChild(el);
     hsEls.push({ el: el, def: def });
@@ -2942,7 +3044,7 @@
     if (!vCam) return;
     var cls = null;
     if (def && def.item) {
-      var k = glbKeyForItem(item(def.item));
+      var k = glbViewerKeyForItem(item(def.item));
       if (k && GLB_MODELS[k]) cls = GLB_MODELS[k].cls;
     }
     if (def && def.look) {
@@ -3051,7 +3153,7 @@
     vmEl.scrollTop = 0;
     if (vHint) vHint.classList.remove('off');
     if (vAutoBtn) vAutoBtn.setAttribute('aria-pressed', vAuto ? 'true' : 'false');
-    /* 사진 탭 라벨(단품=상품 사진, 코디=착용 연출컷) + 초기 보기 방식(3D 모델 우선, 모델이 없거나 어울리지 않으면 사진) */
+    /* 사진 탭 라벨(단품=상품 사진, 코디=착용 연출컷) + 초기 보기 방식(모든 항목 3D 모델 먼저 — 사진은 탭으로 전환) */
     var photoLabel = def.look ? '착용 연출컷' : '상품 사진';
     if (vModePhoto) vModePhoto.textContent = photoLabel;
     var pSrc = viewerPhotoSrc(def);
@@ -3064,7 +3166,8 @@
         vcCanvas.hidden = false;
         if (vFallback) vFallback.hidden = true;
         if (vModeBox) vModeBox.hidden = false;
-        if (!(gltfLoader && viewerHas3D(def)) || glbPrefersPhoto(def)) setViewerMode('photo');
+        /* 모든 항목을 3D 모델로 먼저 엽니다. GLB를 전혀 쓸 수 없을 때만 사진으로 대체 */
+        if (!(gltfLoader && viewerHas3D(def))) setViewerMode('photo');
         startViewerLoop();
       } catch (e) { ok = false; }
     }
@@ -3155,6 +3258,7 @@
      루프
      ===================================================================== */
   var last = 0, tmpV = new T.Vector3(), tmpW = new T.Vector3();
+  var LABEL_GAP = 10;   /* 라벨 아래 끝과 진열 상단(o.def.p) 사이 간격(px) */
 
   function update(dt) {
     var moved = false;
@@ -3191,6 +3295,26 @@
     return moved;
   }
 
+  /* 라벨 가림 판정 — 카메라에서 라벨 앵커(진열 상단)로 가는 시선이 다른 진열(프록시)에 먼저 막히면
+     그 라벨은 숨깁니다(뒤쪽 랙 라벨이 앞쪽 옷 사진 위에 겹쳐 보이지 않도록). */
+  var occRay = new T.Raycaster();
+  function labelOccluded(def) {
+    var list = HITS[cur] || [];
+    if (!list.length) return false;
+    tmpW.fromArray(def.p).sub(camera.position);
+    var d = tmpW.length();
+    if (d < 0.05) return false;
+    tmpW.multiplyScalar(1 / d);
+    occRay.set(camera.position, tmpW);
+    occRay.far = d - 0.3;
+    var hits = occRay.intersectObjects(list, false);
+    for (var i = 0; i < hits.length; i++) {
+      if (hits[i].object.userData.def === def) continue;
+      return true;
+    }
+    return false;
+  }
+
   function placeHotspots() {
     camera.updateMatrixWorld(true);
     camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
@@ -3211,6 +3335,11 @@
       }
       tmpV.fromArray(o.def.p);
       var dist = tmpW.copy(tmpV).sub(pos).length();
+      /* 앞쪽 진열에 가려진 뒤쪽 라벨은 표시하지 않습니다 */
+      if (labelOccluded(o.def)) {
+        if (el.style.display !== 'none') el.style.display = 'none';
+        continue;
+      }
       tmpV.project(camera);
       var maxD = (cur === 'street') ? 18 : 9.5;
       if (tmpV.z > 1 || tmpV.z < -1 || dist > maxD || Math.abs(tmpV.x) > (narrow ? 0.72 : 0.88) || Math.abs(tmpV.y) > 0.9) {
@@ -3219,11 +3348,16 @@
       }
       var sx = (tmpV.x * 0.5 + 0.5) * W, sy = (-tmpV.y * 0.5 + 0.5) * H;
       var lw = Math.min(el._w || 110, W - pad * 2), lh = el._h || 30;
+      /* 라벨은 옷·마네킹 몸통 위가 아니라 "상단 위쪽"에 뜨게 — 앵커 점(o.def.p = 진열 상단)에서
+         위로 LABEL_GAP 만큼 띄운 자리에 라벨의 아래 끝을 맞춥니다(아래 몸통은 그대로 보이고 터치됨). */
+      var topSafe = MOB ? 68 : 64;
+      var cy = sy - LABEL_GAP - lh / 2;
+      if (cy - lh / 2 < topSafe) cy = topSafe + lh / 2;   /* 상단 바에 가리지 않도록 */
       /* 모바일 등 좁은 화면에서 라벨이 화면 밖으로 잘리지 않도록 좌우 여백 안으로 붙입니다(여유분 포함) */
       var half = lw / 2 + 6;
       if (sx < half + pad) sx = half + pad;
       if (sx > W - half - pad) sx = W - half - pad;
-      cand.push({ el: el, def: o.def, dist: dist, x: sx, y: sy, w: lw, h: lh });
+      cand.push({ el: el, def: o.def, dist: dist, x: sx, y: cy, w: lw, h: lh });
     }
     cand.sort(function (a, b) { return a.dist - b.dist; });
     var shown = 0, boxes = [];
