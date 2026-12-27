@@ -17,10 +17,10 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta property="og:title" content="영앤클래식">
-<meta property="og:description" content="날씨·기분·상황에 맞춘 중년 풀코디 추천, 네이버쇼핑 최저가 연결, 나만의 코디북.">
-<meta name="description" content="중년 남녀를 위한 날씨·기분·상황별 코디 추천과 네이버쇼핑 최저가 연결, 나만의 코디북. 「영앤클래식」">
-<title>영앤클래식</title>
+<meta property="og:title" content="5살 젊어 보이는 50대 여성 코디 | 영앤클래식">
+<meta property="og:description" content="나이 들어 보이는 핏은 빼고, 5살 젊어 보이는 조합만. 50대 여성의 날씨·모임·출근별 코디와 2~9만 원대 최저가 링크, 나만의 코디북.">
+<meta name="description" content="나이 들어 보이는 핏은 빼고, 5살 젊어 보이는 조합만. 50대 여성의 날씨·모임·출근별 코디와 2~9만 원대 최저가 링크, 나만의 코디북.">
+<title>5살 젊어 보이는 50대 여성 코디 | 영앤클래식</title>
 <link rel="canonical" href="https://byoorim09-bot.github.io/Mine-/">
 <meta property="og:url" content="https://byoorim09-bot.github.io/Mine-/">
 <meta property="og:image" content="https://byoorim09-bot.github.io/Mine-/hero-wardrobe.jpg">
@@ -906,7 +906,7 @@ img, svg { display: block; }
       </span>
       <span class="brand-txt">
         <b>영앤클래식</b>
-        <i>중년들의 데일리 스타일 가이드</i>
+        <i>50대 여성, 5살 젊어 보이는 코디</i>
       </span>
     </button>
     <a class="tab3d" href="showroom/" aria-label="영앤클래식 3D 쇼룸 열기">
@@ -936,7 +936,7 @@ img, svg { display: block; }
 </main>
 
 <footer class="foot">
-  <p><b>영앤클래식</b> · 중년 남녀를 위한 데일리 코디 체험 앱</p>
+  <p><b>영앤클래식</b> · 50대 여성을 위한 5살 젊어 보이는 데일리 코디 앱</p>
   <p class="foot-sub">표시된 가격은 만 원대(3만~·5만~)로 표기한 예상 가격대이며, 실제 구매와 결제는 네이버쇼핑·쿠팡에서 진행됩니다. 저장한 코디북과 찜한 옷은 이 브라우저에만 보관돼요.</p>
   <p class="foot-affil">이 사이트의 일부 링크는 쿠팡 파트너스·네이버 쇼핑 커넥트 활동의 일환으로, 해당 링크를 통해 구매가 이루어지면 일정액의 수수료를 제공받습니다.</p>
 </footer>
@@ -950,8 +950,8 @@ img, svg { display: block; }
    ============================================================ */
 var OPTIONS = {
   gender: [
-    { id: 'm', label: '남성', icon: '👔', sub: '중년 남성 코디' },
-    { id: 'f', label: '여성', icon: '👗', sub: '중년 여성 코디' }
+    { id: 'f', label: '여성', icon: '👗', sub: '중년 여성 코디' },
+    { id: 'm', label: '남성', icon: '👔', sub: '중년 남성 코디' }
   ],
   /* 기온은 3단계만 고르고, 비·눈은 아래 「☔ 비·눈 오는 날」 체크로 따로 더합니다.
      (예전에는 비·바람이 기온과 같은 줄에 있어서, 겨울 비·여름 비에도 봄·가을 기준 코디가 나왔습니다.) */
@@ -972,7 +972,7 @@ var OPTIONS = {
       tone: '힘을 뺀 듯 부드럽고 편안한 인상' },
     { id: 'formal', label: '격식·품격', icon: '🎩', sub: '단정한 클래식',
       tone: '격식 있는 자리에서 믿음이 가는 인상' },
-    { id: 'young', label: '영·트렌디', icon: '⚡', sub: '10년 젊어 보이는 캐주얼·믹스',
+    { id: 'young', label: '영·트렌디', icon: '⚡', sub: '5살 젊어 보이는 캐주얼·믹스',
       tone: '트렌디한 실루엣과 색 대비로 한층 젊어 보이는 인상' }
   ],
   occasion: [
@@ -2708,6 +2708,7 @@ function sizesFor(it) {
    화면 · 상태 · 이벤트
    ============================================================ */
 var APP_TITLE = '영앤클래식';
+var HERO_TITLE = '5살 젊어 보이는 50대 여성 코디';
 /* 예전에 담아 둔 옷이 사라지지 않도록 찜 목록은 그때 쓰던 저장 키를 그대로 씁니다. */
 var K = { book: 'seryeom.book.v1', wish: 'seryeom.cart.v1', zoom: 'seryeom.zoom.v1' };
 
@@ -2722,7 +2723,7 @@ function defaultWeatherForMonth(m) {
 
 var state = {
   view: 'home',
-  gender: 'm', weather: defaultWeatherForMonth(new Date().getMonth() + 1), rain: false, mood: 'comfy', occasion: 'walk',
+  gender: 'f', weather: defaultWeatherForMonth(new Date().getMonth() + 1), rain: false, mood: 'comfy', occasion: 'walk',
   looks: [], seed: 0,
   seen: {},
   wish: [], book: [], zoom: 0,
@@ -2829,10 +2830,10 @@ function renderHome() {
   var html = '' +
     '<div class="hero">' +
       '<div class="hero-in">' +
-        '<p class="eyebrow">중년들의 데일리 스타일 가이드</p>' +
-        '<h1 class="hero-title">' + APP_TITLE + '</h1>' +
-        '<p class="hero-lede">누구 옷인지, 날씨·기분·상황 — 네 가지만 고르면 <br class="only-m">오늘 입을 풀코디 3가지를 골라 드려요.</p>' +
-        '<div class="hero-tags"><span>👔 상의·하의·아우터·신발·소품</span><span>🛍 네이버쇼핑·쿠팡 최저가 보기</span><span>📖 나만의 코디북</span></div>' +
+        '<p class="eyebrow">50대 여성 · 5살 젊어 보이는 데일리 코디</p>' +
+        '<h1 class="hero-title">' + HERO_TITLE + '</h1>' +
+        '<p class="hero-lede">오늘 날씨·기분·상황만 고르면, 5살 젊어 보이는 코디 3가지를 골라 드려요.</p>' +
+        '<div class="hero-tags"><span>👗 50대 여성 체형 커버</span><span>🛍 네이버쇼핑·쿠팡 최저가 보기</span><span>📖 나만의 코디북</span></div>' +
         '<div class="hero-cta"><a class="hero-3d" href="showroom/"><span class="ic" aria-hidden="true">🏛</span> 3D 쇼룸에서 걸어 보기 <span class="ar" aria-hidden="true">→</span></a>' +
         '<button type="button" class="hero-3d hero-brand" data-act="go-brands"><span class="ic" aria-hidden="true">🏬</span> 공식 브랜드관 보기 <span class="ar" aria-hidden="true">→</span></button></div>' +
       '</div>' +
@@ -2862,7 +2863,7 @@ function renderHome() {
     '</div>' +
 
     '<div class="cta-wrap">' +
-      '<button type="button" class="btn btn-primary btn-xl" data-act="recommend">이 조건으로 코디 3가지 보기 <span class="arw">→</span></button>' +
+      '<button type="button" class="btn btn-primary btn-xl" data-act="recommend">5살 젊어 보이는 오늘 코디 3가지 보기 <span class="arw">→</span></button>' +
       '<p class="cta-hint">고른 조건은 언제든 눌러서 바꿀 수 있어요.</p>' +
     '</div>' +
 
