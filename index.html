@@ -357,8 +357,25 @@ img, svg { display: block; }
 .hero-3d:active { transform: scale(.985); }
 .hero-3d .ic { font-size: 1.05rem; line-height: 1; }
 .hero-3d .ar { color: var(--gold); font-weight: 800; }
+/* 첫 화면 상단 「한파 특집」 배지 — 메인 헤드라인 바로 아래 (1/1 한파 대비) */
+.hero-cold {
+  display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px;
+  margin: 4px auto 0; padding: 8px 14px; border-radius: 14px;
+  background: linear-gradient(160deg, rgba(255, 251, 243, .97), rgba(246, 231, 203, .96));
+  color: #6A3D0B; font-weight: 800; font-size: .9rem; letter-spacing: -0.01em; line-height: 1.35;
+  border: 1px solid rgba(216, 183, 138, .95);
+  box-shadow: 0 14px 30px -16px rgba(6, 11, 22, .9), inset 0 1px 0 rgba(255, 255, 255, .85);
+  word-break: keep-all;
+}
+.hero-cold-tag {
+  display: inline-block; flex: none; padding: 3px 10px; border-radius: 999px;
+  background: linear-gradient(160deg, #28375A 0%, #1A2440 100%); color: #F7E3BD;
+  font-size: .76rem; font-weight: 800; letter-spacing: .02em;
+}
 @media (max-width: 640px) {
   .hero-3d { padding: 11px 17px; font-size: .87rem; margin-top: 14px; }
+  .hero-cold { font-size: .8rem; padding: 7px 12px; margin-top: 2px; }
+  .hero-cold-tag { font-size: .7rem; padding: 2px 8px; }
 }
 .q {
   margin-top: 18px; padding: 18px;
@@ -555,13 +572,13 @@ img, svg { display: block; }
 .items { list-style: none; margin: 0 0 12px; padding: 0; border-top: 1px solid var(--line); }
 .items li { border-bottom: 1px solid #F2EBE1; }
 .irow-li {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center; column-gap: 10px;
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 4px 0 10px;
 }
 .irow {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 6px; align-items: center; width: 100%; min-width: 0;
-  padding: 10px 2px; border: 0; background: none;
+  padding: 6px 2px 2px; border: 0; background: none;
   font: inherit; text-align: left; cursor: pointer; color: var(--ink);
   border-radius: 6px;
 }
@@ -569,19 +586,26 @@ img, svg { display: block; }
 .irow-cat { font-size: .7rem; font-weight: 800; color: var(--gold); width: 3.3em; white-space: nowrap; }
 .irow-name { font-size: .92rem; font-weight: 700; color: var(--navy); line-height: 1.4; }
 .irow-price { font-size: .86rem; color: var(--ink2); white-space: nowrap; }
+/* 실제 확인된 상품만 표시하는 신뢰 줄 (평점 · 후기 · 무료배송) — 데이터 없는 상품은 빈칸 */
+.irow-trust { display: block; margin-top: 3px; font-size: .74rem; font-weight: 800; color: #2F6B4F; line-height: 1.4; }
 
-/* 아이템 줄 오른쪽 미니 바로가기 (모달을 열지 않고 1탭 이동) */
-.irow-shops { display: inline-flex; align-items: center; gap: 4px; }
+/* 아이템별 1탭 구매 버튼 — 1순위 네이버(주력 강조) · 2순위 쿠팡(검색 간편링크/단품 구분) */
+.irow-shops { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 6px; align-items: stretch; }
 .irow-shop {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: 29px; padding: 4px 7px; border-radius: 999px;
-  font-size: .64rem; font-weight: 800; line-height: 1; letter-spacing: -.01em;
-  white-space: nowrap; text-decoration: none; border: 1px solid transparent;
-  transition: filter .15s, border-color .15s;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 44px; padding: 8px 9px; border-radius: 12px;
+  font-size: .8rem; font-weight: 800; line-height: 1.3; letter-spacing: -.01em;
+  white-space: normal; word-break: keep-all; text-decoration: none; border: 1.5px solid transparent;
+  transition: filter .15s, border-color .15s, box-shadow .15s;
 }
-.irow-shop-n { background: #EAF7EE; color: #0B7A3B; border-color: #CDEBD7; }
+.irow-shop .ar { flex: none; margin-left: 4px; font-weight: 800; }
+.irow-shop-n {
+  background: linear-gradient(160deg, #28375A 0%, #1A2440 100%); color: #fff;
+  border-color: rgba(216, 183, 138, .72);
+  box-shadow: 0 10px 20px -14px rgba(24, 33, 56, .95), inset 0 0 0 1px rgba(216, 183, 138, .22);
+}
 .irow-shop-c { background: #FBEDE7; color: #B23A1E; border-color: #EFC3B3; }
-.irow-shop:hover { filter: brightness(.95); }
+.irow-shop:hover { filter: brightness(.96); }
 .irow-shop:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 
 .tips {
@@ -610,6 +634,33 @@ img, svg { display: block; }
 .look-shops .affil-note {
   flex: 1 1 100%; margin: 2px 0 0; font-size: .7rem; line-height: 1.55; color: #8A7A63;
 }
+
+/* 코디 세트 상단 안내 1줄 — 5종 합계 부담을 나눠 「1가지만」 눌러 보게 */
+.set-hint {
+  margin: 0 0 14px; padding: 11px 14px; border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 251, 243, .96), rgba(248, 239, 224, .92));
+  border: 1px solid rgba(226, 202, 163, .9);
+  color: #5B4424; font-size: .9rem; font-weight: 800; text-align: center; line-height: 1.45;
+  word-break: keep-all;
+}
+
+/* 3번째 코디 카드 아래 공식 브랜드관 배너 */
+.brand-banner {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  margin: 18px 0 0; padding: 15px 16px; border-radius: 18px;
+  background: linear-gradient(140deg, #27365A 0%, #1A2440 100%);
+  color: #FFF6E4; border: 1px solid rgba(216, 183, 138, .62);
+  box-shadow: 0 16px 32px -22px rgba(24, 33, 56, .95), inset 0 0 0 1px rgba(216, 183, 138, .2);
+  cursor: pointer; font: inherit; text-align: left;
+  transition: transform .14s, filter .15s;
+}
+.brand-banner:hover { filter: brightness(1.07); }
+.brand-banner:active { transform: scale(.99); }
+.brand-banner .bb-ic { font-size: 1.5rem; line-height: 1; flex: none; }
+.brand-banner .bb-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.brand-banner .bb-tx b { font-size: .98rem; font-weight: 800; line-height: 1.4; color: #FFF6E4; word-break: keep-all; }
+.brand-banner .bb-tx i { font-style: normal; font-size: .76rem; color: rgba(255, 246, 228, .72); }
+.brand-banner .bb-ar { flex: none; color: #E7C98F; font-weight: 800; font-size: 1.15rem; }
 
 .after-looks { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 24px; }
 .note { color: var(--ink2); font-size: .8rem; text-align: center; margin: 0; }
@@ -722,6 +773,7 @@ img, svg { display: block; }
 .modal-actions .btn { min-height: 56px; padding: 15px 16px; font-size: 1rem; }
 .modal-actions .is-wished { background: #F3F0E9; color: var(--ink2); border-color: var(--line); }
 .modal-meta { margin: 0 0 14px; font-size: .84rem; color: var(--ink2); }
+.modal-trust { margin: -8px 0 14px; font-size: .82rem; font-weight: 800; color: #2F6B4F; }
 .modal-shop { min-height: 56px; padding: 15px 16px; font-size: .96rem; text-decoration: none; }
 .modal-note { margin: 12px 0 0; font-size: .74rem; color: var(--ink2); line-height: 1.55; }
 
@@ -798,11 +850,12 @@ img, svg { display: block; }
   .wish-name { font-size: .94rem; }
   .wish-shop { font-size: .82rem; padding: 12px 8px; min-height: 54px; }
   .shop-btn { font-size: .82rem; padding: 11px 8px; min-height: 54px; }
-  .irow { gap: 6px; padding: 9px 0 9px 2px; }
+  .irow { gap: 6px; padding: 4px 2px 2px; }
   .irow-cat { width: 3.2em; }
   .irow-name { font-size: .87rem; }
   .irow-price { font-size: .78rem; }
-  .irow-shop { min-height: 28px; padding: 4px 6px; font-size: .64rem; }
+  .irow-li { padding: 4px 0 9px; }
+  .irow-shop { min-height: 46px; padding: 8px 6px; font-size: .78rem; }
   .modal-card { padding: 14px; }
   .chips.chips-weather .chip { padding: 10px 4px; min-height: 74px; }
   .chips-weather .chip-ic { font-size: 1.38rem; }
@@ -1485,8 +1538,8 @@ WARDROBE.forEach(function (it) {
 });
 
 /* >>> COUPANG SEARCH LINKS (2026-12-25 · auto-generated by yec-coupang-search-1225/apply_links.py) >>> */
-var COUPANG_SEARCH_KEYWORDS = {"f_o12": "여성 무스탕"};
-var COUPANG_SEARCH_LINKS = {"여성 무스탕": "https://link.coupang.com/a/jLX7RMogPQ"};
+var COUPANG_SEARCH_KEYWORDS = {"f_a10": "여성 볼캡", "f_a11": "여성 호보백", "f_b1": "여성 슬랙스", "f_b11": "여성 데님 팬츠", "f_b13": "여성 슬랙스", "f_b2": "여성 슬랙스", "f_b5": "여성 데님 팬츠", "f_b6": "여성 슬랙스", "f_o12": "여성 무스탕", "f_o13": "여성 트위드 재킷", "f_o14": "여성 블루종", "f_o15": "여성 숏 패딩", "f_o16": "여성 퀼팅 재킷", "f_o17": "여성 스웻셔츠", "f_o18": "여성 숏 패딩", "f_o2": "여성 트위드 재킷", "f_s8": "여성 러닝화", "f_t14": "여성 하프집업 니트"};
+var COUPANG_SEARCH_LINKS = {"여성 무스탕": "https://link.coupang.com/a/jLX7RMogPQ", "여성 트위드 재킷": "https://link.coupang.com/a/jSHrnso668", "여성 블루종": "https://link.coupang.com/a/jSHuoWaVA4", "여성 숏 패딩": "https://link.coupang.com/a/jSHw8M3yRo", "여성 퀼팅 재킷": "https://link.coupang.com/a/jSHzvhDlUi", "여성 스웻셔츠": "https://link.coupang.com/a/jSHBJDcFCC", "여성 하프집업 니트": "https://link.coupang.com/a/jSHD5gA65A", "여성 데님 팬츠": "https://link.coupang.com/a/jSHGC2vmX6", "여성 슬랙스": "https://link.coupang.com/a/jSHLxyo9vg", "여성 러닝화": "https://link.coupang.com/a/jSHNIHaEZE", "여성 볼캡": "https://link.coupang.com/a/jSHPGtyODQ", "여성 호보백": "https://link.coupang.com/a/jSHRPwTeOO"};
 WARDROBE.forEach(function (it) {
   var kw = COUPANG_SEARCH_KEYWORDS[it.id];
   if (kw && COUPANG_SEARCH_LINKS[kw]) { it.coupangUrl = COUPANG_SEARCH_LINKS[kw]; it.coupangSearch = kw; }
@@ -2098,6 +2151,47 @@ function hashStr(s) {
 }
 function priceTier(n) { return Math.floor(n / 10000) + '만~'; }
 function priceOf(it) { return priceTier(it.price); }
+/* GA4 affiliate_click 이벤트용 가격대 구분 */
+function priceBandOf(n) {
+  n = Number(n) || 0;
+  if (n <= 0) return '';
+  if (n < 30000) return '3만미만';
+  if (n < 50000) return '3~5만';
+  if (n < 70000) return '5~7만';
+  if (n < 100000) return '7~10만';
+  return '10만+';
+}
+/* 구매 버튼 카피 — 1순위 네이버(제휴 직링크) / 2순위 쿠팡(검색 간편링크·단품 링크 구분) */
+function coupangIsSearch(it) {
+  if (!it) return false;
+  if (it.coupangSearch) return true;
+  return /[?&](?:pageType|pType)=SEARCH/i.test(it.coupangUrl || '');
+}
+function naverShopLabel(it) {
+  return (it && it.connectUrl) ? '네이버에서 실제 후기·가격 보기' : '네이버쇼핑에서 찾아보기';
+}
+function coupangShopLabel(it) {
+  if (!it) return '쿠팡에서 검색';
+  if (coupangIsSearch(it)) return '쿠팡 검색결과·빠른배송 비교';
+  if (it.coupangUrl) return '쿠팡 최저가 상품 보기';
+  return '쿠팡에서 검색';
+}
+/* 카드 신뢰 줄 — 실제 네이버 상품 페이지에서 확인한 값만 it.trust 에 넣습니다.
+   예: trust: { rating: '4.94', reviews: 72, freeShip: true } → 「평점 4.94 · 후기 72건 · 무료배송」
+   확인하지 않은 상품에는 절대 숫자를 넣지 않습니다(필드가 없으면 표시하지 않음). */
+function trustText(it) {
+  var t = it && it.trust;
+  if (!t) return '';
+  var parts = [];
+  if (t.rating) parts.push('평점 ' + t.rating);
+  if (t.reviews !== undefined && t.reviews !== null && t.reviews !== '') parts.push('후기 ' + t.reviews + '건');
+  if (t.freeShip) parts.push('무료배송');
+  return parts.join(' · ');
+}
+function trustHTML(it) {
+  var s = trustText(it);
+  return s ? '<span class="irow-trust">' + esc(s) + '</span>' : '';
+}
 /* 브랜드관 상품처럼 실제 판매가(원)가 있는 상품은 숫자를 그대로 보여 줍니다. */
 function won(n) { return Number(n).toLocaleString('ko-KR') + '원'; }
 function catLabel(cat) { return CAT_LABEL[cat] || cat; }
@@ -2833,6 +2927,7 @@ function renderHome() {
       '<div class="hero-in">' +
         '<p class="eyebrow">50대 여성 · 5살 젊어 보이는 데일리 코디</p>' +
         '<h1 class="hero-title">' + HERO_TITLE + '</h1>' +
+        '<div class="hero-cold" role="note"><span class="hero-cold-tag">한파 특집</span><span>❄ 1/1 체감 -19°C 대비 · 바로 입는 겨울 코디</span></div>' +
         '<p class="hero-lede">오늘 날씨·기분·상황만 고르면, 5살 젊어 보이는 코디 3가지를 골라 드려요.</p>' +
         '<div class="hero-tags"><span>👗 50대 여성 체형 커버</span><span>🛍 네이버쇼핑·쿠팡 최저가 보기</span><span>📖 나만의 코디북</span></div>' +
         '<div class="hero-cta"><a class="hero-3d" href="showroom/"><span class="ic" aria-hidden="true">🏛</span> 3D 쇼룸에서 걸어 보기 <span class="ar" aria-hidden="true">→</span></a>' +
@@ -2900,19 +2995,22 @@ function tileHTML(it) {
 }
 
 function itemRowHTML(it) {
-  /* 행 자체(제품명·사진 영역)를 누르면 상세 모달이 열리고,
-     오른쪽 「네이버」·「쿠팡」 미니 버튼은 모달을 거치지 않고 바로 쇼핑몰로 이동합니다. */
+  /* 행 자체(제품명 영역)를 누르면 상세 모달이 열리고,
+     아래 두 버튼은 모달을 거치지 않고 바로 쇼핑몰로 이동합니다.
+     1순위 = 네이버(제휴 직링크, 주력 강조) · 2순위 = 쿠팡(검색 간편링크 최우선 표기 / 단품 링크 구분). */
   var nm = esc(it.name);
+  var nLabel = naverShopLabel(it);
+  var cLabel = coupangShopLabel(it);
   return '<li class="irow-li">' +
     '<button type="button" class="irow" data-act="item" data-id="' + it.id + '">' +
       '<span class="irow-cat">' + catLabel(it.cat) + '</span>' +
-      '<span class="irow-name">' + nm + '</span>' +
+      '<span class="irow-name">' + nm + trustHTML(it) + '</span>' +
       '<span class="irow-price">' + priceOf(it) + '</span>' +
     '</button>' +
-    '<span class="irow-shops">' +
-      '<a class="irow-shop irow-shop-n" href="' + shopUrlOf(it) + '" target="_blank" rel="noopener noreferrer" data-shop="naver" aria-label="' + nm + ' 네이버쇼핑에서 보기">네이버</a>' +
-      '<a class="irow-shop irow-shop-c" href="' + coupangUrlOf(it) + '" target="_blank" rel="noopener noreferrer" data-shop="coupang" aria-label="' + nm + (it.coupangSearch ? ' 쿠팡에서 찾아보기' : (it.coupangUrl ? ' 쿠팡에서 보기' : ' 쿠팡에서 검색')) + '">' + (it.coupangUrl ? '쿠팡' : '쿠팡검색') + '</a>' +
-    '</span>' +
+    '<div class="irow-shops">' +
+      '<a class="irow-shop irow-shop-n" href="' + shopUrlOf(it) + '" target="_blank" rel="noopener noreferrer" data-shop="naver" data-item-id="' + it.id + '" aria-label="' + nm + ' ' + esc(nLabel) + '">' + esc(nLabel) + ' <span class="ar" aria-hidden="true">→</span></a>' +
+      '<a class="irow-shop irow-shop-c" href="' + coupangUrlOf(it) + '" target="_blank" rel="noopener noreferrer" data-shop="coupang" data-item-id="' + it.id + '" aria-label="' + nm + ' ' + esc(cLabel) + '">' + esc(cLabel) + ' <span class="ar" aria-hidden="true">→</span></a>' +
+    '</div>' +
     '</li>';
 }
 
@@ -2948,8 +3046,8 @@ function lookHTML(look, i, ctx) {
     '</div>' +
     '<div class="look-shops">' +
       '<span>이 코디와 비슷한 옷</span>' +
-      '<a href="' + shopN + '" target="_blank" rel="noopener noreferrer">' + (navItem ? '대표 아이템 네이버쇼핑에서 보기 ↗' : '네이버쇼핑에서 비슷한 옷 찾기 ↗') + '</a>' +
-      '<a href="' + shopC + '" target="_blank" rel="noopener noreferrer">' + (cpItem ? '대표 아이템 쿠팡에서 보기 ↗' : '쿠팡에서 비슷한 옷 검색 ↗') + '</a>' +
+      '<a href="' + shopN + '" target="_blank" rel="noopener noreferrer" data-item-id="' + (navItem ? navItem.id : '') + '">' + (navItem ? '대표 아이템 네이버쇼핑에서 보기 ↗' : '네이버쇼핑에서 비슷한 옷 찾기 ↗') + '</a>' +
+      '<a href="' + shopC + '" target="_blank" rel="noopener noreferrer" data-item-id="' + (cpItem ? cpItem.id : '') + '">' + (cpItem ? '대표 아이템 쿠팡에서 보기 ↗' : '쿠팡에서 비슷한 옷 검색 ↗') + '</a>' +
       (note ? '<p class="affil-note">' + note + '</p>' : '') +
     '</div>' +
     '</article>';
@@ -2985,7 +3083,13 @@ function renderResults() {
       '<span class="wn-ic" aria-hidden="true">' + (ctx.rain ? RAIN_INFO.icon : ctx.w.icon) + '</span>' +
       '<div class="wn-body"><div class="wn-badges">' + wnBadges + '</div><p>' + esc(wnText) + '</p></div>' +
     '</div>' +
+    '<p class="set-hint"><span aria-hidden="true">💡</span> 전체 다 사기 부담된다면, 오늘 바꿀 1가지만 눌러 보세요</p>' +
     '<div class="looks">' + state.looks.map(function (l, i) { return lookHTML(l, i, ctx); }).join('') + '</div>' +
+    '<button type="button" class="brand-banner" data-act="go-brands" aria-label="후기 많은 50대 겨울 기본템 브랜드관 모아보기">' +
+      '<span class="bb-ic" aria-hidden="true">🏬</span>' +
+      '<span class="bb-tx"><b>후기 많은 50대 겨울 기본템 브랜드관 모아보기</b><i>네이버 공식 브랜드 스토어 · 실제 리뷰 높은 기본템만</i></span>' +
+      '<span class="bb-ar" aria-hidden="true">→</span>' +
+    '</button>' +
     '<div class="after-looks">' +
       '<p class="note">각 코디는 착장 사진과 옷 5가지(아우터·상의·하의·신발·소품)가 1:1로 맞춰진 완성 세트예요.</p>' +
       '<button type="button" class="btn btn-soft" data-act="shuffle">🔄 다른 조합 보기</button>' +
@@ -3071,7 +3175,7 @@ function brandProdHTML(b, p) {
       '</p>' +
       '<p class="bprod-meta"><span aria-hidden="true">★</span> ' + esc(p.rating) + ' · 리뷰 ' + esc(p.reviews) + '</p>' +
       '<div class="bprod-btns">' +
-        '<a class="btn btn-nshop bprod-go" href="' + p.url + '" target="_blank" rel="noopener noreferrer" data-shop="brand" aria-label="' + esc(p.name) + ' 네이버 공식몰에서 보기">네이버 공식몰에서 보기 <span aria-hidden="true">↗</span></a>' +
+        '<a class="btn btn-nshop bprod-go" href="' + p.url + '" target="_blank" rel="noopener noreferrer" data-shop="brand" data-item-id="' + p.id + '" aria-label="' + esc(p.name) + ' 네이버 공식몰에서 보기">네이버 공식몰에서 보기 <span aria-hidden="true">↗</span></a>' +
         '<button type="button" class="btn btn-soft bprod-wish' + (isW ? ' is-wished' : '') + '" data-act="add-brand" data-id="' + p.id + '" aria-pressed="' + (isW ? 'true' : 'false') + '">' + (isW ? '찜 완료 ✓' : '찜하기') + '</button>' +
       '</div>' +
     '</div>' +
@@ -3116,7 +3220,7 @@ function brandWishHTML(bp, i) {
       '<p class="wish-meta">' + won(bp.price) + (bp.was > bp.price ? ' <del>' + won(bp.was) + '</del>' : '') + '</p>' +
     '</div>' +
     '<div class="wish-btns">' +
-      '<a class="btn btn-nshop wish-shop" href="' + bp.url + '" target="_blank" rel="noopener noreferrer">네이버 공식몰에서 보기 <span aria-hidden="true">↗</span></a>' +
+      '<a class="btn btn-nshop wish-shop" href="' + bp.url + '" target="_blank" rel="noopener noreferrer" data-item-id="' + bp.id + '">네이버 공식몰에서 보기 <span aria-hidden="true">↗</span></a>' +
       '<button type="button" class="btn btn-ghost wish-del" data-act="wish-del" data-i="' + i + '">찜에서 빼기</button>' +
       '<p class="wish-note">' + esc(NOTE_BRAND) + '</p>' +
     '</div>' +
@@ -3155,8 +3259,8 @@ function renderWish() {
         '<p class="wish-meta">사이즈 ' + esc(sizeLabel(it)) + '</p>' +
       '</div>' +
       '<div class="wish-btns">' +
-        '<a class="btn btn-nshop wish-shop" href="' + shopUrlOf(it) + '" target="_blank" rel="noopener noreferrer">' + (it.connectUrl ? '네이버쇼핑에서 최저가 보기' : '네이버쇼핑에서 찾아보기') + ' <span aria-hidden="true">↗</span></a>' +
-        '<a class="btn btn-coupang wish-shop" href="' + coupangUrlOf(it) + '" target="_blank" rel="noopener noreferrer">' + (it.coupangSearch ? '쿠팡에서 찾아보기' : (it.coupangUrl ? '쿠팡에서 최저가 보기' : '쿠팡에서 검색')) + ' <span aria-hidden="true">↗</span></a>' +
+        '<a class="btn btn-nshop wish-shop" href="' + shopUrlOf(it) + '" target="_blank" rel="noopener noreferrer" data-item-id="' + it.id + '">' + naverShopLabel(it) + ' <span aria-hidden="true">→</span></a>' +
+        '<a class="btn btn-coupang wish-shop" href="' + coupangUrlOf(it) + '" target="_blank" rel="noopener noreferrer" data-item-id="' + it.id + '">' + coupangShopLabel(it) + ' <span aria-hidden="true">→</span></a>' +
         '<button type="button" class="btn btn-ghost wish-del" data-act="wish-del" data-i="' + i + '">찜에서 빼기</button>' +
         (wNote ? '<p class="wish-note">' + wNote + '</p>' : '') +
       '</div>' +
@@ -3185,13 +3289,14 @@ function openItem(id, fromHistory) {
         '<h3 id="mTitle">' + esc(it.name) + '</h3>' +
         '<p class="modal-price">' + priceOf(it) + ' <span>예상 가격대</span></p>' +
         '<p class="modal-meta">색상 ' + esc(it.colorName) + ' · 사이즈 ' + esc(sizeLabel(it)) + '</p>' +
+        (trustText(it) ? '<p class="modal-trust">' + esc(trustText(it)) + '</p>' : '') +
         '<div class="modal-actions">' +
           '<button type="button" class="btn btn-soft btn-block' + (isW ? ' is-wished' : '') + '" data-act="add-item" data-id="' + it.id + '" aria-pressed="' + (isW ? 'true' : 'false') + '">' +
             (isW ? '찜한 옷에 담김 ✓' : '찜해 두기') + '</button>' +
         '</div>' +
         '<div class="shop-btns">' +
-          '<a class="btn btn-nshop shop-btn" href="' + shopUrlOf(it) + '" target="_blank" rel="noopener noreferrer">' + (it.connectUrl ? '네이버쇼핑에서 최저가 보기' : '네이버쇼핑에서 찾아보기') + ' <span aria-hidden="true">↗</span></a>' +
-          '<a class="btn btn-coupang shop-btn" href="' + coupangUrlOf(it) + '" target="_blank" rel="noopener noreferrer">' + (it.coupangSearch ? '쿠팡에서 찾아보기' : (it.coupangUrl ? '쿠팡에서 최저가 보기' : '쿠팡에서 검색')) + ' <span aria-hidden="true">↗</span></a>' +
+          '<a class="btn btn-nshop shop-btn" href="' + shopUrlOf(it) + '" target="_blank" rel="noopener noreferrer" data-item-id="' + it.id + '">' + naverShopLabel(it) + ' <span aria-hidden="true">→</span></a>' +
+          '<a class="btn btn-coupang shop-btn" href="' + coupangUrlOf(it) + '" target="_blank" rel="noopener noreferrer" data-item-id="' + it.id + '">' + coupangShopLabel(it) + ' <span aria-hidden="true">→</span></a>' +
         '</div>' +
         '<p class="modal-note">표시 가격은 3만~·5만~처럼 만 원 단위로 나타낸 예상 가격대예요. 실제 판매가·재고·사이즈는 네이버쇼핑·쿠팡 상품 페이지에서 확인해 주세요.' +
           (mNote ? '<br> ' + mNote : '') + '</p>' +
@@ -3554,7 +3659,7 @@ var VisitStats = (function () {
     var shop = shopOf(href);
     if (!shop) return;
     var ev = { k: 'click', s: shop, af: isAffiliate(href) ? 1 : 0 };
-    var id = itemOf(a);
+    var id = itemOf(a) || a.getAttribute('data-item-id') || '';
     var st = currentState();
     if (id) {
       ev.it = id;
@@ -3564,6 +3669,22 @@ var VisitStats = (function () {
     if (!ev.g && st && st.gender) ev.g = st.gender;
     if (st && st.mood) ev.st = st.mood;
     post(ev);
+
+    /* GA4 affiliate_click — RTDB 집계(post)는 그대로 유지하고 GA4 이벤트만 추가로 발화합니다. */
+    if (typeof gtag === 'function') {
+      var gaIt = null;
+      if (id) {
+        gaIt = (typeof item === 'function') ? item(id) : null;
+        if (!gaIt && typeof brandItem === 'function') gaIt = brandItem(id);
+      }
+      try {
+        gtag('event', 'affiliate_click', {
+          platform: shop,
+          item_id: id || '',
+          price_band: gaIt ? priceBandOf(gaIt.price) : ''
+        });
+      } catch (err) {}
+    }
   }
 
   /* 쇼핑몰로 나가는 모든 버튼(옷 목록·찜한 옷·상세 창·코디 하단)을 한 곳에서 셉니다. */
